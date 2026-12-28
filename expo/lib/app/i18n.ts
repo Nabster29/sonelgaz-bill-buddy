@@ -1,7 +1,7 @@
 import { setState, useAppState, type Lang } from "./store";
 
 const fr = {
-  appName: "Ma Facture Sonelgaz",
+  appName: "Facture DZ — Élec & Gaz",
   tabCalc: "Calcul",
   tabEstimate: "Estimation",
   tabAppliances: "Appareils",
@@ -163,7 +163,7 @@ const fr = {
 export type StringKey = keyof typeof fr;
 
 const ar: Record<StringKey, string> = {
-  appName: "فاتورتي سونلغاز",
+  appName: "Facture DZ — Élec & Gaz",
   tabCalc: "الحساب",
   tabEstimate: "التقدير",
   tabAppliances: "الأجهزة",

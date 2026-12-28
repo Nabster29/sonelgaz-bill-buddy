@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Ma Facture Sonelgaz",
+    "name": "Facture DZ — Élec & Gaz",
     "slug": "pff4a775414c74a94aa2b63d234a2fd5d",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -28,8 +28,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Ma Facture Sonelgaz utilise l'appareil photo pour lire votre facture ou la plaque d'un appareil.",
-          "photosPermission": "Ma Facture Sonelgaz lit la photo de facture que vous choisissez."
+          "cameraPermission": "Facture DZ — Élec & Gaz utilise l'appareil photo pour lire votre facture ou la plaque d'un appareil.",
+          "photosPermission": "Facture DZ — Élec & Gaz lit la photo de facture que vous choisissez."
         }
       ]
     ],

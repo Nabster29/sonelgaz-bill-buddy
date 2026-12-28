@@ -71,7 +71,7 @@ export default function HistoryScreen() {
     ["Periode;kWh;Th;Montant DA", ...history.map((b) => `${b.label};${b.kwh};${b.th};${b.amount.toFixed(2).replace(".", ",")}`)].join("\n");
 
   const html = () =>
-    `<html><head><meta charset="utf-8"><style>body{font-family:-apple-system,Helvetica,Arial,sans-serif;padding:32px;color:#0b2a2c}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{padding:10px 8px;border-bottom:1px solid #d5e3e1;text-align:right}th:first-child,td:first-child{text-align:left}</style></head><body><h1>Ma Facture Sonelgaz</h1><table><tr><th>${t("period")}</th><th>kWh</th><th>Th</th><th>DA</th></tr>${history
+    `<html><head><meta charset="utf-8"><style>body{font-family:-apple-system,Helvetica,Arial,sans-serif;padding:32px;color:#0b2a2c}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{padding:10px 8px;border-bottom:1px solid #d5e3e1;text-align:right}th:first-child,td:first-child{text-align:left}</style></head><body><h1>Facture DZ — Élec &amp; Gaz</h1><table><tr><th>${t("period")}</th><th>kWh</th><th>Th</th><th>DA</th></tr>${history
       .map((b) => `<tr><td>${b.label}</td><td>${b.kwh}</td><td>${b.th}</td><td>${formatAmount(b.amount)}</td></tr>`)
       .join("")}</table></body></html>`;
 
@@ -116,7 +116,7 @@ export default function HistoryScreen() {
               icon="square.and.arrow.up"
               label={t("exportCsv")}
               onPress={async () => {
-                if (!(await exportCsv(csv(), "factures-sonelgaz"))) toast.show({ message: t("exportFailed") });
+                if (!(await exportCsv(csv(), "factures-elec-gaz"))) toast.show({ message: t("exportFailed") });
               }}
             />
             <QuietButton

@@ -5,10 +5,10 @@ import { useEffect, useState } from "react";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Ma Facture Sonelgaz" },
-      { name: "description", content: "Confirmation de l'e-mail du compte Ma Facture Sonelgaz." },
-      { property: "og:title", content: "Ma Facture Sonelgaz" },
-      { property: "og:description", content: "Confirmation de l'e-mail du compte Ma Facture Sonelgaz." },
+      { title: "Facture DZ — Élec & Gaz" },
+      { name: "description", content: "Confirmation de l'e-mail du compte Facture DZ — Élec & Gaz." },
+      { property: "og:title", content: "Facture DZ — Élec & Gaz" },
+      { property: "og:description", content: "Confirmation de l'e-mail du compte Facture DZ — Élec & Gaz." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -28,8 +28,8 @@ function readOutcome(hash: string): Outcome {
 
 const copy = {
   confirmed: {
-    fr: ["E-mail confirmé", "Revenez dans l'application Ma Facture Sonelgaz et connectez-vous avec votre e-mail et votre mot de passe."],
-    ar: ["تم تأكيد البريد الإلكتروني", "ارجع إلى تطبيق فاتورتي سونلغاز وسجّل الدخول ببريدك وكلمة المرور."],
+    fr: ["E-mail confirmé", "Revenez dans l'application Facture DZ — Élec & Gaz et connectez-vous avec votre e-mail et votre mot de passe."],
+    ar: ["تم تأكيد البريد الإلكتروني", "ارجع إلى تطبيق Facture DZ — Élec & Gaz وسجّل الدخول ببريدك وكلمة المرور."],
   },
   expired: {
     fr: ["Ce lien n'est plus valable", "Il a expiré ou a déjà servi. Essayez de vous connecter dans l'application ; sinon, créez de nouveau le compte pour recevoir un nouveau lien."],
@@ -54,7 +54,7 @@ function Index() {
     <main className="bg-background flex min-h-screen items-center justify-center px-6">
       {outcome === "none" ? (
         <div className="max-w-md text-center">
-          <h1 className="text-foreground text-xl font-semibold">Ma Facture Sonelgaz</h1>
+          <h1 className="text-foreground text-xl font-semibold">Facture DZ — Élec & Gaz</h1>
           <p className="text-muted-foreground mt-2 text-sm">
             Cette adresse sert uniquement à l'application mobile. هذا العنوان خاص بتطبيق الهاتف فقط.
           </p>
