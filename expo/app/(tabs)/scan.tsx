@@ -38,6 +38,7 @@ export default function ScanScreen() {
     if ("problem" in picked) {
       if (picked.problem === "unavailable") toast.show({ message: t("cameraOff") });
       if (picked.problem === "denied") toast.show({ message: t("cameraDenied") });
+      if (picked.problem === "unreadable") toast.show({ message: t("photoUnreadable") });
       return;
     }
     setStatus({ kind: "reading" });
