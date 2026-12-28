@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The product is the phone app in `expo/`; the web app at the root only serves as its backend. Why: the owner asked for an iPhone and Android app.
+- Bills, profile, language and PIN stay on the phone (`expo/lib/app/store.ts`, `pin.ts`). Why: the owner wants the app usable without an account.
+- All tariff maths lives in `expo/lib/app/billing.ts`, with no React Native imports, covered by `billing.test.ts` (`bun test lib/app` from `expo/`). Why: the figures are fixed by the owner and must stay testable.
+- Every visible string goes through `expo/lib/app/i18n.ts` in French and Arabic; screens mirror with `direction` and the `T` text component. Why: the app is bilingual with right-to-left Arabic.

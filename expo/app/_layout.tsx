@@ -1,7 +1,6 @@
 // Gesture handler must load before navigation modules (Expo Router requirement).
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
-import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
@@ -19,13 +18,15 @@ import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
+import { PinGate } from "../components/app/PinGate";
+import { useI18n } from "../lib/app/i18n";
+import { palette } from "../lib/theme";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
   documentElement: { classList: { toggle(token: string, force?: boolean): void } };
 };
 
-const userInterfaceStyle = Constants.expoConfig?.userInterfaceStyle ?? "light";
 
 // A screen opened directly by a reload gets the home screen under it, so back works.
 // Resolved from existing routes: an anchor naming a missing route throws on launch.
@@ -57,11 +58,23 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const { t } = useI18n();
+  const colors = palette.dark;
+  const subScreen = {
+    headerShown: true,
+    headerBackButtonDisplayMode: "minimal" as const,
+    headerTintColor: colors.primary,
+    headerTitleStyle: { color: colors.foreground },
+    headerShadowVisible: false,
+    headerStyle: Platform.OS === "web" ? { backgroundColor: colors.groundTop } : undefined,
+    contentStyle: { backgroundColor: colors.background },
+  };
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
     if (Platform.OS !== "web") return;
-    colorScheme.set(userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle);
+    // This app is dark only.
+    colorScheme.set("dark");
   }, []);
 
   useLayoutEffect(() => {
@@ -84,14 +97,20 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
-                <StatusBar style="auto" />
+                <StatusBar style="light" />
                 <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
+                  <PinGate>
+                    <Stack
+                      screenOptions={{
+                        headerShown: false,
+                        ...platformStackOptions,
+                      }}
+                    >
+                      <Stack.Screen name="(tabs)" />
+                      <Stack.Screen name="profil" options={{ ...subScreen, title: t("profile") }} />
+                      <Stack.Screen name="urgence" options={{ ...subScreen, title: t("emergency") }} />
+                    </Stack>
+                  </PinGate>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

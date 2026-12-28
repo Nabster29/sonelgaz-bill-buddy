@@ -11,40 +11,32 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 export const hairline = StyleSheet.hairlineWidth;
 
 // Hex mirror of the RGB channels in global.css — change a token in both places.
-export const palette = {
-  light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
-    card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
-    primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
-    destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
-  },
-  dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
-  },
-} as const;
+const dark = {
+    background: "#06171a",
+    foreground: "#eaf7f4",
+    card: "#0e2a2c",
+    cardForeground: "#eaf7f4",
+    primary: "#2dd4a8",
+    primaryForeground: "#04201c",
+    secondary: "#12343a",
+    secondaryForeground: "#eaf7f4",
+    muted: "#12343a",
+    mutedForeground: "#9dbfb9",
+    destructive: "#ff6b5e",
+    destructiveForeground: "#1a0503",
+    border: "#1f4447",
+    input: "#0f2f33",
+    elec: "#ffd23f",
+    gas: "#5ab8ff",
+    glass: "rgba(255,255,255,0.07)",
+    glassStrong: "rgba(255,255,255,0.11)",
+    glassBorder: "rgba(255,255,255,0.16)",
+    groundTop: "#0a2b2c",
+    groundBottom: "#041114",
+  } as const;
+
+// The app is dark only, so both schemes share one set of values.
+export const palette = { light: dark, dark } as const;
 
 export type ColorScheme = keyof typeof palette;
 export type ThemeColors = (typeof palette)[ColorScheme];

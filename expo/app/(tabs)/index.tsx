@@ -1,0 +1,177 @@
+import { useState } from "react";
+import { View } from "react-native";
+import Animated from "react-native-reanimated";
+
+import { Field, Glass, Line, PrimaryButton, Screen, T, TierBar, TopBar } from "@/components/app/ui";
+import { SegmentedControl, Toggle } from "@/components/native";
+import { RollingNumber } from "@/components/ui/RollingNumber";
+import { useToast } from "@/components/ui/Toast";
+import {
+  computeBill,
+  ELEC_TIERS,
+  FIXED_DUTY,
+  formatAmount,
+  GAS_TIERS,
+  HOUSING_TAX,
+  kwhFromIndex,
+  ltr,
+  parseNumber,
+  thFromIndex,
+} from "@/lib/app/billing";
+import { useI18n } from "@/lib/app/i18n";
+import { addBill, currentQuarterLabel, removeBill } from "@/lib/app/store";
+import { success } from "@/lib/haptics";
+import { useEntrance } from "@/lib/motion";
+import { useThemeColors } from "@/lib/theme";
+
+type Mode = "consumption" | "index";
+type Rate = "old" | "current";
+
+export default function CalcScreen() {
+  const c = useThemeColors();
+  const { t } = useI18n();
+  const toast = useToast();
+  const enter = useEntrance("calc");
+  const [mode, setMode] = useState<Mode>("consumption");
+  const [kwhText, setKwhText] = useState("540");
+  const [thText, setThText] = useState("6138");
+  const [elecOld, setElecOld] = useState("12450");
+  const [elecNew, setElecNew] = useState("12990");
+  const [coef, setCoef] = useState("1");
+  const [gasOld, setGasOld] = useState("3210");
+  const [gasNew, setGasNew] = useState("3892");
+  const [pcs, setPcs] = useState("9");
+  const [duty, setDuty] = useState<Rate>("current");
+  const [tax, setTax] = useState<Rate>("current");
+  const [cash, setCash] = useState(true);
+  const [period, setPeriod] = useState(currentQuarterLabel());
+
+  const kwh =
+    mode === "consumption" ? parseNumber(kwhText) : kwhFromIndex(parseNumber(elecOld), parseNumber(elecNew), parseNumber(coef));
+  const th = mode === "consumption" ? parseNumber(thText) : thFromIndex(parseNumber(gasOld), parseNumber(gasNew), parseNumber(pcs));
+  const bill = computeBill({ kwh, th, fixedDuty: FIXED_DUTY[duty], housingTax: HOUSING_TAX[tax], cash });
+  const da = (n: number) => `${formatAmount(n)} DA`;
+
+  const save = () => {
+    const saved = addBill({ label: period.trim() || currentQuarterLabel(), kwh: Math.round(kwh), th: Math.round(th), amount: Math.round(bill.total * 100) / 100 });
+    success();
+    toast.show({ message: t("saved"), action: { label: t("undo"), onPress: () => removeBill(saved.id) } });
+  };
+
+  return (
+    <Screen>
+      <TopBar title={t("tabCalc")} />
+
+      <Animated.View entering={enter(0)}>
+        <Glass strong>
+          <T className="text-[13px] text-muted-foreground">{t("total")}</T>
+          <View className="flex-row" style={{ direction: "ltr" }}>
+            <RollingNumber value={bill.total} format={(v) => formatAmount(v)} size={44} weight="bold" unit="DA" color={c.primary} />
+          </View>
+          <View className="mt-item gap-stack">
+            <View className="flex-row items-center gap-stack">
+              <T className="text-[13px] font-semibold text-elec" style={{ width: 96 }}>
+                {ltr(formatAmount(kwh, 0))} {t("kwh")}
+              </T>
+              <View className="flex-1">
+                <TierBar parts={bill.elecParts} limits={[ELEC_TIERS[0].upTo, ELEC_TIERS[1].upTo]} color={c.elec} label={t("electricity")} />
+              </View>
+            </View>
+            <View className="flex-row items-center gap-stack">
+              <T className="text-[13px] font-semibold text-gas" style={{ width: 96 }}>
+                {ltr(formatAmount(th, 0))} {t("th")}
+              </T>
+              <View className="flex-1">
+                <TierBar parts={bill.gasParts} limits={[GAS_TIERS[0].upTo, GAS_TIERS[1].upTo]} color={c.gas} label={t("gas")} />
+              </View>
+            </View>
+          </View>
+        </Glass>
+      </Animated.View>
+
+      <Animated.View entering={enter(1)}>
+        <View className="gap-item">
+        <SegmentedControl
+          options={[
+            { label: t("byConsumption"), value: "consumption" },
+            { label: t("byIndex"), value: "index" },
+          ]}
+          value={mode}
+          onChange={setMode}
+        />
+        {mode === "consumption" ? (
+          <View className="flex-row gap-item">
+            <Field style={{ flex: 1 }} label={t("electricity")} unit={t("kwh")} value={kwhText} onChangeText={setKwhText} />
+            <Field style={{ flex: 1 }} label={t("gas")} unit={t("th")} value={thText} onChangeText={setThText} />
+          </View>
+        ) : (
+          <View className="gap-item">
+            <T className="text-[13px] font-semibold text-elec">{t("electricity")}</T>
+            <View className="flex-row gap-item">
+              <Field style={{ flex: 1 }} label={t("oldIndex")} value={elecOld} onChangeText={setElecOld} />
+              <Field style={{ flex: 1 }} label={t("newIndex")} value={elecNew} onChangeText={setElecNew} />
+              <Field style={{ width: 84 }} label={t("coefficient")} value={coef} onChangeText={setCoef} />
+            </View>
+            <T className="text-[13px] font-semibold text-gas">{t("gas")}</T>
+            <View className="flex-row gap-item">
+              <Field style={{ flex: 1 }} label={t("oldIndexM3")} value={gasOld} onChangeText={setGasOld} />
+              <Field style={{ flex: 1 }} label={t("newIndexM3")} value={gasNew} onChangeText={setGasNew} />
+              <Field style={{ width: 84 }} label={t("pcs")} value={pcs} onChangeText={setPcs} />
+            </View>
+          </View>
+        )}
+        </View>
+      </Animated.View>
+
+      <Animated.View entering={enter(2)}>
+        <Glass>
+          <View className="gap-item">
+            <View className="gap-stack">
+              <T className="text-[13px] text-muted-foreground">{t("fixedDuty")}</T>
+              <SegmentedControl
+                options={[
+                  { label: `${t("old")} · 100 DA`, value: "old" },
+                  { label: `${t("current")} · 200 DA`, value: "current" },
+                ]}
+                value={duty}
+                onChange={setDuty}
+              />
+            </View>
+            <View className="gap-stack">
+              <T className="text-[13px] text-muted-foreground">{t("housingTax")}</T>
+              <SegmentedControl
+                options={[
+                  { label: `${t("old")} · 150 DA`, value: "old" },
+                  { label: `${t("current")} · 200 DA`, value: "current" },
+                ]}
+                value={tax}
+                onChange={setTax}
+              />
+            </View>
+            <Toggle label={t("cash")} detail={t("cashDetail")} value={cash} onChange={setCash} />
+          </View>
+        </Glass>
+      </Animated.View>
+
+      <Glass>
+        <T className="mb-stack text-[17px] font-semibold">{t("detail")}</T>
+        <Line dot={c.elec} label={t("htElec")} value={da(bill.htElec)} />
+        <Line dot={c.gas} label={t("htGas")} value={da(bill.htGas)} />
+        <Line label={t("subscription")} value={da(bill.subscription)} />
+        <Line strong label={t("ht")} value={da(bill.ht)} />
+        <Line label={t("vat9")} value={da(bill.vat9)} />
+        <Line label={t("vat19")} value={da(bill.vat19)} />
+        <Line label={t("fixedDuty")} value={da(bill.fixedDuty)} />
+        <Line label={t("housingTax")} value={da(bill.housingTax)} />
+        <Line strong label={t("net")} value={da(bill.net)} />
+        {cash ? <Line label={t("stamp")} value={da(bill.stamp)} /> : null}
+        <Line strong label={t("total")} value={da(bill.total)} />
+      </Glass>
+
+      <View className="gap-item">
+        <Field label={t("period")} value={period} onChangeText={setPeriod} keyboard="default" />
+        <PrimaryButton label={t("saveBill")} onPress={save} />
+      </View>
+    </Screen>
+  );
+}

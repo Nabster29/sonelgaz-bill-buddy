@@ -1,0 +1,83 @@
+import { useState } from "react";
+import { View } from "react-native";
+
+import { Field, Glass, PrimaryButton, QuietButton, Screen, T } from "@/components/app/ui";
+import { SegmentedControl } from "@/components/native";
+import { useToast } from "@/components/ui/Toast";
+import { useI18n } from "@/lib/app/i18n";
+import { clearPin, savePin, usePin } from "@/lib/app/pin";
+import { setState, useAppState, type Lang, type Profile } from "@/lib/app/store";
+
+export default function ProfileScreen() {
+  const { t, lang } = useI18n();
+  const toast = useToast();
+  const profile = useAppState((s) => s.profile);
+  const { pin } = usePin();
+  const [code, setCode] = useState("");
+  const edit = (key: keyof Profile) => (text: string) => setState({ profile: { ...profile, [key]: text } });
+
+  return (
+    <Screen tab={false}>
+      <View className="gap-item">
+        <Field label={t("name")} value={profile.name} onChangeText={edit("name")} keyboard="default" />
+        <Field label={t("clientNo")} value={profile.clientNo} onChangeText={edit("clientNo")} keyboard="number-pad" />
+        <Field label={t("phone")} value={profile.phone} onChangeText={edit("phone")} keyboard="phone-pad" />
+        <Field label={t("email")} value={profile.email} onChangeText={edit("email")} keyboard="email-address" />
+        <T className="text-[13px] text-muted-foreground">{t("localOnly")}</T>
+      </View>
+
+      <View className="gap-stack">
+        <T className="text-[13px] text-muted-foreground">{t("language")}</T>
+        <SegmentedControl<Lang>
+          options={[
+            { label: "Français", value: "fr" },
+            { label: "العربية", value: "ar" },
+          ]}
+          value={lang}
+          onChange={(value) => setState({ lang: value })}
+        />
+      </View>
+
+      <Glass>
+        <View className="gap-item">
+          <View>
+            <T className="text-[17px] font-semibold">{t("pinTitle")}</T>
+            <T className="text-[13px] text-muted-foreground">{t("pinDetail")}</T>
+          </View>
+          {pin ? (
+            <View className="flex-row">
+              <QuietButton
+                icon="lock.open"
+                label={t("pinRemove")}
+                onPress={async () => {
+                  await clearPin();
+                  toast.show({ message: t("pinOff") });
+                }}
+              />
+            </View>
+          ) : (
+            <>
+              <Field
+                label={t("pinNew")}
+                value={code}
+                onChangeText={(text) => setCode(text.replace(/\D/g, "").slice(0, 4))}
+                keyboard="number-pad"
+                secure
+                maxLength={4}
+              />
+              <PrimaryButton
+                label={t("pinSave")}
+                disabled={code.length !== 4}
+                onPress={async () => {
+                  await savePin(code);
+                  setCode("");
+                  toast.show({ message: t("pinOn") });
+                }}
+              />
+            </>
+          )}
+        </View>
+      </Glass>
+    </Screen>
+  );
+}
