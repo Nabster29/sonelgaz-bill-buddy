@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 
+import { Account } from "@/components/app/Account";
 import { Field, Glass, PrimaryButton, QuietButton, Screen, T } from "@/components/app/ui";
 import { SegmentedControl } from "@/components/native";
 import { useToast } from "@/components/ui/Toast";
@@ -78,6 +79,8 @@ export default function ProfileScreen() {
           )}
         </View>
       </Glass>
+
+      <Account />
     </Screen>
   );
 }

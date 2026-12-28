@@ -10,33 +10,89 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicScanInvoiceRouteImport } from './routes/api/public/scan-invoice'
+import { Route as ApiPublicScanPlateRouteImport } from './routes/api/public/scan-plate'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicScanInvoiceRoute = ApiPublicScanInvoiceRouteImport.update({
+  id: '/api/public/scan-invoice',
+  path: '/api/public/scan-invoice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicScanPlateRoute = ApiPublicScanPlateRouteImport.update({
+  id: '/api/public/scan-plate',
+  path: '/api/public/scan-plate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/scan-invoice': typeof ApiPublicScanInvoiceRoute
+  '/api/public/scan-plate': typeof ApiPublicScanPlateRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/scan-invoice': typeof ApiPublicScanInvoiceRoute
+  '/api/public/scan-plate': typeof ApiPublicScanPlateRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/scan-invoice': typeof ApiPublicScanInvoiceRoute
+  '/api/public/scan-plate': typeof ApiPublicScanPlateRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/api/public/account'
+    | '/api/public/scan-invoice'
+    | '/api/public/scan-plate'
+    | '/api/public/version'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/api/public/account'
+    | '/api/public/scan-invoice'
+    | '/api/public/scan-plate'
+    | '/api/public/version'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/public/account'
+    | '/api/public/scan-invoice'
+    | '/api/public/scan-plate'
+    | '/api/public/version'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicScanInvoiceRoute: typeof ApiPublicScanInvoiceRoute
+  ApiPublicScanPlateRoute: typeof ApiPublicScanPlateRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +104,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/scan-invoice': {
+      id: '/api/public/scan-invoice'
+      path: '/api/public/scan-invoice'
+      fullPath: '/api/public/scan-invoice'
+      preLoaderRoute: typeof ApiPublicScanInvoiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/scan-plate': {
+      id: '/api/public/scan-plate'
+      path: '/api/public/scan-plate'
+      fullPath: '/api/public/scan-plate'
+      preLoaderRoute: typeof ApiPublicScanPlateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicScanInvoiceRoute: ApiPublicScanInvoiceRoute,
+  ApiPublicScanPlateRoute: ApiPublicScanPlateRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

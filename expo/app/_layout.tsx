@@ -19,6 +19,7 @@ import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 import { PinGate } from "../components/app/PinGate";
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { useI18n } from "../lib/app/i18n";
 import { palette } from "../lib/theme";
 
@@ -100,6 +101,7 @@ export default function RootLayout() {
                 <StatusBar style="light" />
                 <ExpandHost>
                   <PinGate>
+                    <LovableApiGate>
                     <Stack
                       screenOptions={{
                         headerShown: false,
@@ -110,6 +112,7 @@ export default function RootLayout() {
                       <Stack.Screen name="profil" options={{ ...subScreen, title: t("profile") }} />
                       <Stack.Screen name="urgence" options={{ ...subScreen, title: t("emergency") }} />
                     </Stack>
+                  </LovableApiGate>
                   </PinGate>
                 </ExpandHost>
                 <ToastHost />

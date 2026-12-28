@@ -10,7 +10,7 @@ export type AppTab = {
   web: AndroidSymbol;
 };
 
-// The one list both tab layouts read. The invoice scan tab joins it once sign-in is decided.
+// The one list both tab layouts read.
 export const tabs: AppTab[] = [
   { name: "index", title: "tabCalc", sf: { default: "bolt", selected: "bolt.fill" }, md: "bolt", web: "bolt" },
   {
@@ -20,6 +20,7 @@ export const tabs: AppTab[] = [
     md: "trending_up",
     web: "trending_up",
   },
+  { name: "scan", title: "tabScan", sf: { default: "camera", selected: "camera.fill" }, md: "photo_camera", web: "photo_camera" },
   { name: "appareils", title: "tabAppliances", sf: { default: "lightbulb", selected: "lightbulb.fill" }, md: "lightbulb", web: "lightbulb" },
   { name: "historique", title: "tabHistory", sf: { default: "clock", selected: "clock.fill" }, md: "schedule", web: "schedule" },
 ];

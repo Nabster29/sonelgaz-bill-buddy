@@ -35,3 +35,5 @@ use the editor.
 - Bills, profile, language and PIN stay on the phone (`expo/lib/app/store.ts`, `pin.ts`). Why: the owner wants the app usable without an account.
 - All tariff maths lives in `expo/lib/app/billing.ts`, with no React Native imports, covered by `billing.test.ts` (`bun test lib/app` from `expo/`). Why: the figures are fixed by the owner and must stay testable.
 - Every visible string goes through `expo/lib/app/i18n.ts` in French and Arabic; screens mirror with `direction` and the `T` text component. Why: the app is bilingual with right-to-left Arabic.
+- Photo reading runs only on the server (`src/lib/scan.server.ts`, operations under `src/routes/api/public/`) for signed-in callers, and the phone calls it through `expo/lib/api.gen.ts`. Why: AI usage must not be open to anyone, and no key may ship in the app.
+- Sign-in is email and password through the phone helpers in `expo/lib/supabase-auth.ts`; the app stays usable without an account and only the scan needs one. Why: the owner chose email sign-in and a guest path is required by the stores.

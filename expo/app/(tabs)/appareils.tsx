@@ -1,12 +1,18 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { Field, Glass, Press, Screen, T, TopBar } from "@/components/app/ui";
+import { Field, Glass, Press, QuietButton, Screen, T, TopBar } from "@/components/app/ui";
 import { SegmentedControl } from "@/components/native";
+import { useToast } from "@/components/ui/Toast";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import { applianceCost, formatAmount, parseNumber } from "@/lib/app/billing";
 import { useI18n, type StringKey } from "@/lib/app/i18n";
+import { scanPlate } from "@/lib/api.gen";
+import { getPhoto } from "@/lib/app/photo";
+import { isBackendAvailable } from "@/lib/lovable-api";
+import { useSession } from "@/lib/supabase-auth";
 import { useEntrance } from "@/lib/motion";
 import { useThemeColors } from "@/lib/theme";
 
@@ -28,6 +34,36 @@ export default function AppliancesScreen() {
   const [watts, setWatts] = useState("1500");
   const [hours, setHours] = useState("6");
   const [tier, setTier] = useState<TierChoice>("2");
+  const toast = useToast();
+  const { session } = useSession();
+  const [readingPlate, setReadingPlate] = useState(false);
+  const plate = async () => {
+    if (readingPlate) return;
+    if (!session) {
+      toast.show({ message: t("signInNeeded"), action: { label: t("signIn"), onPress: () => router.push("/profil") } });
+      return;
+    }
+    if (!isBackendAvailable()) return toast.show({ message: t("backendOff") });
+    const picked = await getPhoto("camera");
+    if ("problem" in picked) {
+      if (picked.problem === "unavailable") toast.show({ message: t("cameraOff") });
+      if (picked.problem === "denied") toast.show({ message: t("cameraDenied") });
+      return;
+    }
+    setReadingPlate(true);
+    try {
+      const reading = await scanPlate(picked.photo);
+      if (reading.watts === null) toast.show({ message: t("plateNothing") });
+      else {
+        setWatts(String(Math.round(reading.watts)));
+        toast.show({ message: t("plateRead", { n: Math.round(reading.watts) }) });
+      }
+    } catch {
+      toast.show({ message: t("scanFailed") });
+    } finally {
+      setReadingPlate(false);
+    }
+  };
   const cost = applianceCost(parseNumber(watts), parseNumber(hours), Number(tier));
   const rows = [
     { label: t("perHour"), value: cost.hour },
@@ -66,6 +102,9 @@ export default function AppliancesScreen() {
         <View className="flex-row gap-item">
           <Field style={{ flex: 1 }} label={t("power")} unit="W" value={watts} onChangeText={setWatts} />
           <Field style={{ flex: 1 }} label={t("hoursPerDay")} unit="h" value={hours} onChangeText={setHours} />
+        </View>
+        <View className="flex-row">
+          <QuietButton icon="camera" label={readingPlate ? t("readingPlate") : t("scanPlate")} onPress={() => void plate()} />
         </View>
         <View className="gap-stack">
           <T className="text-[13px] text-muted-foreground">{t("priceTier")}</T>

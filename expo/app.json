@@ -28,7 +28,14 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Ma Facture Sonelgaz utilise l'appareil photo pour lire votre facture ou la plaque d'un appareil.",
+          "photosPermission": "Ma Facture Sonelgaz lit la photo de facture que vous choisissez."
+        }
+      ]
     ],
     "android": {
       "package": "app.pff4a775414c74a94aa2b63d234a2fd5d"

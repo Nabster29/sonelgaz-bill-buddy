@@ -150,12 +150,27 @@ export function PrimaryButton({ label, onPress, disabled }: { label: string; onP
   );
 }
 
-export function QuietButton({ label, onPress, icon }: { label: string; onPress: () => void; icon?: Parameters<typeof symbolProps>[0] }) {
+export function QuietButton({
+  label,
+  onPress,
+  icon,
+  destructive,
+}: {
+  label: string;
+  onPress: () => void;
+  icon?: Parameters<typeof symbolProps>[0];
+  destructive?: boolean;
+}) {
   const c = useThemeColors();
   return (
-    <Press label={label} onPress={onPress} className="flex-row gap-stack rounded-control bg-primary/15 px-4" style={{ flex: 1 }}>
-      {icon ? <SymbolView {...symbolProps(icon)} size={18} tintColor={c.primary} /> : null}
-      <RNText className="text-[15px] font-semibold text-primary">{label}</RNText>
+    <Press
+      label={label}
+      onPress={onPress}
+      className={cn("flex-row gap-stack rounded-control px-4", destructive ? "bg-destructive/15" : "bg-primary/15")}
+      style={{ flex: 1 }}
+    >
+      {icon ? <SymbolView {...symbolProps(icon)} size={18} tintColor={destructive ? c.destructive : c.primary} /> : null}
+      <RNText className={cn("text-[15px] font-semibold", destructive ? "text-destructive" : "text-primary")}>{label}</RNText>
     </Press>
   );
 }
@@ -193,8 +208,9 @@ export function Field({
           keyboardType={keyboard}
           secureTextEntry={secure}
           maxLength={maxLength}
-          autoCapitalize={keyboard === "default" ? "words" : "none"}
-          placeholder="0"
+          autoCapitalize={keyboard === "default" && !secure ? "words" : "none"}
+          autoCorrect={false}
+          placeholder={keyboard === "decimal-pad" ? "0" : undefined}
           placeholderTextColor={c.mutedForeground}
           selectionColor={c.primary}
           className="min-h-[44px] flex-1 text-[17px] text-foreground"
