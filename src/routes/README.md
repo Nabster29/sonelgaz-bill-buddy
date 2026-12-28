@@ -33,9 +33,10 @@ The published site serves only that prefix without a Lovable login, which the
 phone never has; the helper verifies the caller's Supabase session token on
 every operation that is not marked public, and a free public read such as the
 version route needs none. The skill has the helper, the generator and the
-rules for changing an operation while builds are installed. `index.tsx` is a
-status page and renders no app data; build web pages here only when the user
-asks for a website.
+rules for changing an operation while builds are installed. `index.tsx` and `$.tsx` answer with the phone app's browser version (see
+`src/lib/phone-web.server.ts`), `confirm.tsx` is where the account email link
+ends up and `privacy.tsx` is the store privacy page; build other web pages here
+only when the user asks for a website.
 
 | File | URL |
 | --- | --- |

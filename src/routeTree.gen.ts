@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
+import { Route as ConfirmRouteImport } from './routes/confirm'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicScanInvoiceRouteImport } from './routes/api/public/scan-invoice'
@@ -20,6 +22,16 @@ import { Route as ApiPublicVersionRouteImport } from './routes/api/public/versio
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfirmRoute = ConfirmRouteImport.update({
+  id: '/confirm',
+  path: '/confirm',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -55,6 +67,8 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
+  '/confirm': typeof ConfirmRoute
   '/privacy': typeof PrivacyRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/scan-invoice': typeof ApiPublicScanInvoiceRoute
@@ -64,6 +78,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
+  '/confirm': typeof ConfirmRoute
   '/privacy': typeof PrivacyRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/scan-invoice': typeof ApiPublicScanInvoiceRoute
@@ -74,6 +90,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
+  '/confirm': typeof ConfirmRoute
   '/privacy': typeof PrivacyRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/scan-invoice': typeof ApiPublicScanInvoiceRoute
@@ -85,6 +103,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$'
+    | '/confirm'
     | '/privacy'
     | '/api/public/account'
     | '/api/public/scan-invoice'
@@ -94,6 +114,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$'
+    | '/confirm'
     | '/privacy'
     | '/api/public/account'
     | '/api/public/scan-invoice'
@@ -103,6 +125,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/$'
+    | '/confirm'
     | '/privacy'
     | '/api/public/account'
     | '/api/public/scan-invoice'
@@ -113,6 +137,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
+  ConfirmRoute: typeof ConfirmRoute
   PrivacyRoute: typeof PrivacyRoute
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicScanInvoiceRoute: typeof ApiPublicScanInvoiceRoute
@@ -128,6 +154,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confirm': {
+      id: '/confirm'
+      path: '/confirm'
+      fullPath: '/confirm'
+      preLoaderRoute: typeof ConfirmRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -177,6 +217,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
+  ConfirmRoute: ConfirmRoute,
   PrivacyRoute: PrivacyRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicScanInvoiceRoute: ApiPublicScanInvoiceRoute,
