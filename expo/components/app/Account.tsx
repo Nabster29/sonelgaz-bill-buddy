@@ -3,6 +3,7 @@ import { View } from "react-native";
 
 import { useToast } from "@/components/ui/Toast";
 import { deleteAccount } from "@/lib/api.gen";
+import { authProblem } from "@/lib/app/auth-errors";
 import { useI18n } from "@/lib/app/i18n";
 import { ltr } from "@/lib/app/billing";
 import { signIn, signOut, signUp, useSession } from "@/lib/supabase-auth";
@@ -31,8 +32,8 @@ export function Account() {
         setNote(t("checkEmail"));
       }
       setPassword("");
-    } catch {
-      setNote(t("authFailed"));
+    } catch (error) {
+      setNote(t(authProblem(mode, error)));
     } finally {
       setBusy(false);
     }
@@ -54,7 +55,7 @@ export function Account() {
 
   return (
     <Glass>
-      <View className="gap-item">
+      <View className="gap-item" testID="account">
         <View>
           <T className="text-[17px] font-semibold">{t("account")}</T>
           <T className="text-[13px] text-muted-foreground">{t("accountDetail")}</T>

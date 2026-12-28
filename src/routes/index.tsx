@@ -1,23 +1,76 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
-// No head() here: the home route inherits its meta from __root.tsx and ships no
-// og:image, so serve-time hosting can inject the project's social preview.
+// No og:image here, so serve-time hosting can inject the project's social preview.
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Ma Facture Sonelgaz" },
+      { name: "description", content: "Confirmation de l'e-mail du compte Ma Facture Sonelgaz." },
+      { property: "og:title", content: "Ma Facture Sonelgaz" },
+      { property: "og:description", content: "Confirmation de l'e-mail du compte Ma Facture Sonelgaz." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Index,
 });
 
-// Status page for the phone app's backend: it renders no app data. See
-// ./README.md for where the phone API lives.
+type Outcome = "none" | "confirmed" | "expired";
+
+/** What the link in the account email brought back in the address, if anything. */
+function readOutcome(hash: string): Outcome {
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  if (params.has("error") || params.has("error_code")) return "expired";
+  if (params.has("access_token")) return "confirmed";
+  return "none";
+}
+
+const copy = {
+  confirmed: {
+    fr: ["E-mail confirmé", "Revenez dans l'application Ma Facture Sonelgaz et connectez-vous avec votre e-mail et votre mot de passe."],
+    ar: ["تم تأكيد البريد الإلكتروني", "ارجع إلى تطبيق فاتورتي سونلغاز وسجّل الدخول ببريدك وكلمة المرور."],
+  },
+  expired: {
+    fr: ["Ce lien n'est plus valable", "Il a expiré ou a déjà servi. Essayez de vous connecter dans l'application ; sinon, créez de nouveau le compte pour recevoir un nouveau lien."],
+    ar: ["هذا الرابط لم يعد صالحاً", "انتهت صلاحيته أو استُعمل من قبل. حاول تسجيل الدخول في التطبيق، وإلا أنشئ الحساب من جديد لتتلقى رابطاً جديداً."],
+  },
+} as const;
+
+// The phone app's backend has no pages of its own (see ./README.md); the one thing
+// people reach here is the link from the account confirmation email.
 function Index() {
+  const [outcome, setOutcome] = useState<Outcome>("none");
+
+  useEffect(() => {
+    const found = readOutcome(window.location.hash);
+    if (found === "none") return;
+    setOutcome(found);
+    // The link carries a session for this page, which never signs anyone in: drop it.
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
+
   return (
-    <main className="bg-background flex min-h-screen items-center justify-center px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-foreground text-xl font-semibold">Backend for the phone app</h1>
-        <p className="text-muted-foreground mt-2 text-sm">
-          This web app serves the phone app's API from routes under <code>/api/public</code>. It has no pages of its
-          own.
-        </p>
-      </div>
+    <main className="bg-background flex min-h-screen items-center justify-center px-6">
+      {outcome === "none" ? (
+        <div className="max-w-md text-center">
+          <h1 className="text-foreground text-xl font-semibold">Ma Facture Sonelgaz</h1>
+          <p className="text-muted-foreground mt-2 text-sm">
+            Cette adresse sert uniquement à l'application mobile. هذا العنوان خاص بتطبيق الهاتف فقط.
+          </p>
+        </div>
+      ) : (
+        <div className="max-w-md space-y-8 text-center">
+          <div lang="fr">
+            <h1 className="text-foreground text-2xl font-semibold">{copy[outcome].fr[0]}</h1>
+            <p className="text-muted-foreground mt-2">{copy[outcome].fr[1]}</p>
+          </div>
+          <div lang="ar" dir="rtl">
+            <h2 className="text-foreground text-2xl font-semibold">{copy[outcome].ar[0]}</h2>
+            <p className="text-muted-foreground mt-2">{copy[outcome].ar[1]}</p>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
