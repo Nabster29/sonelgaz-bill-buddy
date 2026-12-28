@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicScanInvoiceRouteImport } from './routes/api/public/scan-invoice'
 import { Route as ApiPublicScanPlateRouteImport } from './routes/api/public/scan-plate'
@@ -19,6 +20,11 @@ import { Route as ApiPublicVersionRouteImport } from './routes/api/public/versio
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
@@ -49,6 +55,7 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/privacy': typeof PrivacyRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/scan-invoice': typeof ApiPublicScanInvoiceRoute
   '/api/public/scan-plate': typeof ApiPublicScanPlateRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/privacy': typeof PrivacyRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/scan-invoice': typeof ApiPublicScanInvoiceRoute
   '/api/public/scan-plate': typeof ApiPublicScanPlateRoute
@@ -66,6 +74,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/privacy': typeof PrivacyRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/scan-invoice': typeof ApiPublicScanInvoiceRoute
   '/api/public/scan-plate': typeof ApiPublicScanPlateRoute
@@ -76,6 +85,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/privacy'
     | '/api/public/account'
     | '/api/public/scan-invoice'
     | '/api/public/scan-plate'
@@ -84,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/privacy'
     | '/api/public/account'
     | '/api/public/scan-invoice'
     | '/api/public/scan-plate'
@@ -92,6 +103,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/privacy'
     | '/api/public/account'
     | '/api/public/scan-invoice'
     | '/api/public/scan-plate'
@@ -101,6 +113,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PrivacyRoute: typeof PrivacyRoute
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicScanInvoiceRoute: typeof ApiPublicScanInvoiceRoute
   ApiPublicScanPlateRoute: typeof ApiPublicScanPlateRoute
@@ -115,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/account': {
@@ -157,6 +177,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PrivacyRoute: PrivacyRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicScanInvoiceRoute: ApiPublicScanInvoiceRoute,
   ApiPublicScanPlateRoute: ApiPublicScanPlateRoute,

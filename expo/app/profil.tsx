@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -13,6 +14,7 @@ import { useSyncStatus } from "@/lib/app/sync";
 export default function ProfileScreen() {
   const { t, lang } = useI18n();
   const toast = useToast();
+  const router = useRouter();
   const profile = useAppState((s) => s.profile);
   const { pin } = usePin();
   const [code, setCode] = useState("");
@@ -83,6 +85,10 @@ export default function ProfileScreen() {
       </Glass>
 
       <Account />
+
+      <View className="flex-row">
+        <QuietButton icon="doc.text" label={t("privacy")} onPress={() => router.push("/confidentialite")} />
+      </View>
     </Screen>
   );
 }

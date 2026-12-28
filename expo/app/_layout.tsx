@@ -5,7 +5,7 @@ import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
 import { useLayoutEffect } from "react";
-import { Platform } from "react-native";
+import { Appearance, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
@@ -23,6 +23,10 @@ import { LovableApiGate } from "../components/lovable-api-gate";
 import { useI18n } from "../lib/app/i18n";
 import { useAccountSync } from "../lib/app/sync";
 import { palette } from "../lib/theme";
+
+// This app is dark only: pin the phone's own controls (tab bar, segmented buttons) to dark too,
+// so they do not follow a phone set to light.
+if (Platform.OS !== "web") Appearance.setColorScheme("dark");
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -113,6 +117,7 @@ export default function RootLayout() {
                       <Stack.Screen name="(tabs)" />
                       <Stack.Screen name="profil" options={{ ...subScreen, title: t("profile") }} />
                       <Stack.Screen name="urgence" options={{ ...subScreen, title: t("emergency") }} />
+                      <Stack.Screen name="confidentialite" options={{ ...subScreen, title: t("privacy") }} />
                     </Stack>
                   </LovableApiGate>
                   </PinGate>

@@ -163,6 +163,17 @@ const fr = {
   scanPlate: "Scanner la plaque",
   plateNothing: "Puissance illisible sur cette photo",
   plateRead: "Puissance lue : {n} W",
+  privacy: "Confidentialité",
+  privacyOnPhoneTitle: "Sans compte",
+  privacyOnPhone: "Vos factures, votre profil, la langue et le code PIN restent sur ce téléphone. Rien n'est envoyé.",
+  privacyAccountTitle: "Avec un compte",
+  privacyAccount: "Votre e-mail sert à vous connecter. Vos factures (période, kWh, thermies, montant) et votre profil (nom, numéro de client, téléphone, e-mail de contact) sont enregistrés en ligne pour vous suivre sur vos autres téléphones. Vous seul y avez accès. La langue et le code PIN ne quittent jamais le téléphone.",
+  privacyPhotoTitle: "Photos",
+  privacyPhoto: "Une photo de facture ou de plaque est envoyée à un service d'intelligence artificielle (Google, OpenAI ou Anthropic selon le modèle choisi) uniquement pour y lire les chiffres. L'application ne la conserve pas.",
+  privacyDeleteTitle: "Supprimer vos données",
+  privacyDelete: "Dans Profil, « Supprimer mon compte » efface le compte et toutes ses données en ligne. Effacer l'application supprime ce qui reste sur le téléphone.",
+  privacyNoSale: "Aucune publicité, aucune revente de données.",
+  privacyContact: "Une question sur vos données ? Écrivez à nabster.13579@hotmail.fr",
 };
 
 export type StringKey = keyof typeof fr;
@@ -330,6 +341,17 @@ const ar: Record<StringKey, string> = {
   scanPlate: "مسح اللوحة",
   plateNothing: "القدرة غير مقروءة في هذه الصورة",
   plateRead: "القدرة المقروءة: {n} واط",
+  privacy: "الخصوصية",
+  privacyOnPhoneTitle: "بدون حساب",
+  privacyOnPhone: "تبقى فواتيرك وملفك واللغة والرمز السري على هذا الهاتف. لا يُرسل أي شيء.",
+  privacyAccountTitle: "مع حساب",
+  privacyAccount: "يُستعمل بريدك الإلكتروني لتسجيل الدخول. تُحفظ فواتيرك (الفترة، كيلوواط ساعة، الثيرمي، المبلغ) وملفك (الاسم، رقم الزبون، الهاتف، بريد الاتصال) على الإنترنت لتجدها على هواتفك الأخرى. أنت وحدك من يصل إليها. اللغة والرمز السري لا يغادران الهاتف أبدًا.",
+  privacyPhotoTitle: "الصور",
+  privacyPhoto: "تُرسل صورة الفاتورة أو لوحة الجهاز إلى خدمة ذكاء اصطناعي (Google أو OpenAI أو Anthropic حسب النموذج المختار) لقراءة الأرقام فقط. التطبيق لا يحتفظ بها.",
+  privacyDeleteTitle: "حذف بياناتك",
+  privacyDelete: "في الملف الشخصي، «حذف حسابي» يمحو الحساب وكل بياناته على الإنترنت. حذف التطبيق يمحو ما بقي على الهاتف.",
+  privacyNoSale: "لا إعلانات ولا بيع للبيانات.",
+  privacyContact: "سؤال عن بياناتك؟ راسلنا على nabster.13579@hotmail.fr",
 };
 
 const strings: Record<Lang, Record<StringKey, string>> = { fr, ar };

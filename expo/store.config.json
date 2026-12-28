@@ -5,18 +5,18 @@
       "en-US": {
         "title": "Facture DZ — Élec & Gaz",
         "subtitle": "Suivi conso électricité et gaz",
-        "description": "Gardez le contrôle de votre facture d'énergie, mois après mois.\n\nFacture DZ — Élec & Gaz vous aide à comprendre ce que vous consommez et à anticiper ce que vous allez payer. Estimez votre facture, repérez les appareils les plus gourmands et retrouvez tout votre historique au même endroit.\n\nCe que vous pouvez faire :\n\n• Estimer votre facture à partir de votre consommation.\n• Lister vos appareils électriques pour voir lesquels pèsent le plus.\n• Scanner un document ou un relevé avec l'appareil photo ou depuis vos images.\n• Consulter l'historique de vos factures et de vos relevés.\n• Accéder rapidement à une page d'urgence.\n• Gérer votre profil et protéger l'accès à l'application par un code PIN.\n• Recevoir des notifications.\n• Imprimer ou exporter vos informations.\n\nSimple, rapide et pensée pour le quotidien : vous savez où vous en êtes avant l'arrivée de la facture.",
+        "description": "Comprenez votre facture d'électricité et de gaz avant qu'elle n'arrive. Saisissez votre consommation ou vos index et voyez le montant détaillé, tranche par tranche.\n\nCe que vous pouvez faire :\n\n• Calculer une facture à partir des kWh et des thermies, ou des index du compteur.\n• Estimer la prochaine facture à partir de votre rythme de consommation.\n• Voir ce que coûte chaque appareil électrique du foyer.\n• Photographier une facture ou la plaque d'un appareil pour en lire les chiffres (avec un compte).\n• Garder l'historique de vos factures, l'exporter ou l'imprimer.\n• Retrouver factures et profil sur vos autres téléphones en vous connectant.\n• Protéger l'application par un code PIN.\n• Appeler rapidement les numéros d'urgence.\n\nL'application fonctionne sans compte, en français et en arabe. Elle est indépendante et n'est pas une application officielle de Sonelgaz.",
         "keywords": [
-          "estimation",
-          "appareils",
-          "historique",
-          "scanner",
-          "énergie",
+          "facture",
+          "électricité",
           "kwh",
-          "budget",
           "compteur",
-          "relevé",
-          "économies"
+          "estimation",
+          "consommation",
+          "énergie",
+          "budget",
+          "algérie",
+          "tranche"
         ],
         "promoText": ""
       }
@@ -26,8 +26,8 @@
     "info": {
       "en-US": {
         "title": "Facture DZ — Élec & Gaz",
-        "shortDescription": "Estimez votre facture d'électricité et de gaz et suivez votre consommation.",
-        "fullDescription": "Facture DZ — Élec & Gaz vous aide à mieux comprendre votre consommation d'énergie et à anticiper le montant de votre prochaine facture d'électricité et de gaz.\n\nESTIMER SA FACTURE\nSaisissez votre consommation et obtenez une estimation claire. Vous évitez les mauvaises surprises et vous planifiez votre budget plus sereinement.\n\nSUIVRE SES APPAREILS\nRecensez les appareils électriques de votre foyer pour voir lesquels consomment le plus. Cette vue détaillée permet d'identifier des pistes concrètes pour réduire la dépense.\n\nRETROUVER SON HISTORIQUE\nVos factures et relevés passés sont réunis dans un historique facile à parcourir. Comparez les périodes et repérez les variations de consommation au fil des mois.\n\nSCANNER UN DOCUMENT\nUtilisez l'appareil photo ou choisissez une image dans votre galerie pour numériser un document, puis conservez-le avec vos données.\n\nUNE SECTION URGENCE\nUn écran dédié donne un accès rapide aux informations utiles en cas de problème.\n\nPROFIL ET CONFIDENTIALITÉ\nGérez votre profil et verrouillez l'accès grâce à un code PIN. Les données sensibles sont stockées de manière sécurisée sur l'appareil.\n\nNOTIFICATIONS ET EXPORT\nActivez les rappels pour ne rien oublier, puis imprimez ou partagez vos informations quand vous en avez besoin.\n\nUne interface fluide, pensée pour le quotidien des abonnés qui veulent maîtriser leur budget énergie."
+        "shortDescription": "Calculez et suivez votre facture d'électricité et de gaz en Algérie.",
+        "fullDescription": "Facture DZ — Élec & Gaz calcule le montant de votre facture d'électricité et de gaz en Algérie, tranche par tranche, et vous aide à suivre votre consommation d'un trimestre à l'autre. L'application fonctionne sans compte, en français et en arabe.\n\nCalculer sa facture\nSaisissez vos kWh et vos thermies, ou les index de votre compteur, et obtenez le détail : tranches, abonnement, taxes, TVA et timbre.\n\nEstimer la prochaine facture\nÀ partir de votre rythme de consommation, voyez où vous en serez à la fin de la période et si vous approchez d'une tranche plus chère.\n\nConnaître le coût de ses appareils\nIndiquez la puissance et la durée d'utilisation d'un appareil pour savoir ce qu'il pèse sur la facture. Avec un compte, une photo de sa plaque suffit pour lire la puissance.\n\nLire une facture en photo\nAvec un compte, photographiez votre facture : les chiffres sont lus et ajoutés à votre historique.\n\nHistorique et synchronisation\nRetrouvez vos factures passées, exportez-les ou imprimez-les. En vous connectant, factures et profil vous suivent sur vos autres téléphones.\n\nConfidentialité\nSans compte, tout reste sur le téléphone. Un code PIN peut verrouiller l'application, et le compte se supprime depuis l'écran Profil.\n\nUrgence\nLes numéros utiles et les gestes à faire en cas d'odeur de gaz sont à portée de main.\n\nApplication indépendante, sans lien officiel avec Sonelgaz."
       }
     }
   }

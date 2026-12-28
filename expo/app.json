@@ -7,7 +7,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "scheme": "pff4a775414c74a94aa2b63d234a2fd5d",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -29,14 +33,16 @@
         "expo-image-picker",
         {
           "cameraPermission": "Facture DZ — Élec & Gaz utilise l'appareil photo pour lire votre facture ou la plaque d'un appareil.",
-          "photosPermission": "Facture DZ — Élec & Gaz lit la photo de facture que vous choisissez."
+          "photosPermission": "Facture DZ — Élec & Gaz lit la photo de facture que vous choisissez.",
+          "microphonePermission": false
         }
       ]
     ],
     "android": {
       "package": "app.pff4a775414c74a94aa2b63d234a2fd5d",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png"
+        "foregroundImage": "./assets/adaptive-foreground.png",
+        "backgroundColor": "#0A6FE0"
       }
     }
   }
