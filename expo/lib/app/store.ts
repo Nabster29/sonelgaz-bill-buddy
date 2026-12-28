@@ -3,9 +3,21 @@ import { useSyncExternalStore } from "react";
 
 export type Lang = "fr" | "ar";
 export type Profile = { name: string; clientNo: string; phone: string; email: string };
-export type SavedBill = { id: string; label: string; kwh: number; th: number; amount: number; sample?: boolean };
+/** `updatedAt` is when this phone last changed the bill, in ms; bills from before syncing have none. */
+export type SavedBill = { id: string; label: string; kwh: number; th: number; amount: number; sample?: boolean; updatedAt?: number };
 
-export type AppState = { lang: Lang; profile: Profile; history: SavedBill[]; hydrated: boolean };
+export type AppState = {
+  lang: Lang;
+  profile: Profile;
+  /** When the profile was last edited on a phone, in ms; 0 while untouched. */
+  profileAt: number;
+  history: SavedBill[];
+  /** Deleted bills by id with the time of deletion, so the deletion reaches the account's other phones. */
+  removed: Record<string, number>;
+  /** The account this phone's data was last synced with. */
+  syncedUser: string | null;
+  hydrated: boolean;
+};
 
 // The owner's own past bills, shown until they clear them.
 const SEED: SavedBill[] = [
@@ -23,7 +35,10 @@ const KEY = "mfs.state.v1";
 let state: AppState = {
   lang: "fr",
   profile: { name: "", clientNo: "", phone: "", email: "" },
+  profileAt: 0,
   history: SEED,
+  removed: {},
+  syncedUser: null,
   hydrated: false,
 };
 
@@ -35,6 +50,28 @@ const subscribe = (l: () => void) => {
     listeners.delete(l);
   };
 };
+
+// Told when the person changes a bill or the profile on this phone, not when synced data is applied.
+const editListeners = new Set<() => void>();
+const edited = () => editListeners.forEach((l) => l());
+export function onLocalEdit(l: () => void) {
+  editListeners.add(l);
+  return () => {
+    editListeners.delete(l);
+  };
+}
+
+/** Resolves once the saved state has been read from the phone. */
+export function whenHydrated(): Promise<void> {
+  if (state.hydrated) return Promise.resolve();
+  return new Promise((resolve) => {
+    const stop = subscribe(() => {
+      if (!state.hydrated) return;
+      stop();
+      resolve();
+    });
+  });
+}
 
 AsyncStorage.getItem(KEY)
   .then((raw) => {
@@ -67,18 +104,31 @@ export function newId(): string {
   return `${Date.now().toString(36)}${Math.round(Math.random() * 1e6).toString(36)}`;
 }
 
-export function addBill(bill: Omit<SavedBill, "id">): SavedBill {
-  const saved = { ...bill, id: newId() };
+export function setProfile(profile: Profile) {
+  setState({ profile, profileAt: Date.now() });
+  edited();
+}
+
+export function addBill(bill: Omit<SavedBill, "id" | "updatedAt">): SavedBill {
+  const saved = { ...bill, id: newId(), updatedAt: Date.now() };
   setState({ history: [...state.history, saved] });
+  edited();
   return saved;
 }
 
 export function removeBill(id: string) {
-  setState({ history: state.history.filter((b) => b.id !== id) });
+  setState({ history: state.history.filter((b) => b.id !== id), removed: { ...state.removed, [id]: Date.now() } });
+  edited();
 }
 
+/** Undo of a deletion: the bills that come back count as changed now, so they win over their deletion. */
 export function restoreHistory(history: SavedBill[]) {
-  setState({ history });
+  const held = new Set(state.history.map((b) => b.id));
+  const now = Date.now();
+  const removed = { ...state.removed };
+  for (const b of history) delete removed[b.id];
+  setState({ history: history.map((b) => (held.has(b.id) ? b : { ...b, updatedAt: now })), removed });
+  edited();
 }
 
 /** "T4 2026" for today's quarter. */

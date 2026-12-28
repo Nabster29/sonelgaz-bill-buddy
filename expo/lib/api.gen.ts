@@ -43,3 +43,50 @@ export interface ScanPlateOutput {
 export function scanPlate(input: ScanPlateInput): Promise<ScanPlateOutput> {
   return api.post<ScanPlateOutput>(`/api/public/scan-plate`, input);
 }
+
+export interface SyncDataInput {
+  profile: {
+    name: string;
+    clientNo: string;
+    phone: string;
+    email: string;
+    updatedAt: string;
+  };
+  /**
+   * @maxItems 1000
+   */
+  bills: {
+    id: string;
+    label: string;
+    kwh: number;
+    th: number;
+    amount: number;
+    deleted: boolean;
+    updatedAt: string;
+  }[];
+}
+export interface SyncDataOutput {
+  profile: {
+    name: string;
+    clientNo: string;
+    phone: string;
+    email: string;
+    updatedAt: string;
+  };
+  /**
+   * @maxItems 1000
+   */
+  bills: {
+    id: string;
+    label: string;
+    kwh: number;
+    th: number;
+    amount: number;
+    deleted: boolean;
+    updatedAt: string;
+  }[];
+}
+/** Merges the phone's profile and bills into the caller's account, the newer change winning per item, and returns the account's data. */
+export function syncData(input: SyncDataInput): Promise<SyncDataOutput> {
+  return api.post<SyncDataOutput>(`/api/public/sync`, input);
+}

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicScanInvoiceRouteImport } from './routes/api/public/scan-invoice'
 import { Route as ApiPublicScanPlateRouteImport } from './routes/api/public/scan-plate'
+import { Route as ApiPublicSyncRouteImport } from './routes/api/public/sync'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const ApiPublicScanPlateRoute = ApiPublicScanPlateRouteImport.update({
   path: '/api/public/scan-plate',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSyncRoute = ApiPublicSyncRouteImport.update({
+  id: '/api/public/sync',
+  path: '/api/public/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/scan-invoice': typeof ApiPublicScanInvoiceRoute
   '/api/public/scan-plate': typeof ApiPublicScanPlateRoute
+  '/api/public/sync': typeof ApiPublicSyncRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/scan-invoice': typeof ApiPublicScanInvoiceRoute
   '/api/public/scan-plate': typeof ApiPublicScanPlateRoute
+  '/api/public/sync': typeof ApiPublicSyncRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesById {
@@ -61,6 +69,7 @@ export interface FileRoutesById {
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/scan-invoice': typeof ApiPublicScanInvoiceRoute
   '/api/public/scan-plate': typeof ApiPublicScanPlateRoute
+  '/api/public/sync': typeof ApiPublicSyncRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRouteTypes {
@@ -70,6 +79,7 @@ export interface FileRouteTypes {
     | '/api/public/account'
     | '/api/public/scan-invoice'
     | '/api/public/scan-plate'
+    | '/api/public/sync'
     | '/api/public/version'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -77,6 +87,7 @@ export interface FileRouteTypes {
     | '/api/public/account'
     | '/api/public/scan-invoice'
     | '/api/public/scan-plate'
+    | '/api/public/sync'
     | '/api/public/version'
   id:
     | '__root__'
@@ -84,6 +95,7 @@ export interface FileRouteTypes {
     | '/api/public/account'
     | '/api/public/scan-invoice'
     | '/api/public/scan-plate'
+    | '/api/public/sync'
     | '/api/public/version'
   fileRoutesById: FileRoutesById
 }
@@ -92,6 +104,7 @@ export interface RootRouteChildren {
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicScanInvoiceRoute: typeof ApiPublicScanInvoiceRoute
   ApiPublicScanPlateRoute: typeof ApiPublicScanPlateRoute
+  ApiPublicSyncRoute: typeof ApiPublicSyncRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
@@ -125,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicScanPlateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sync': {
+      id: '/api/public/sync'
+      path: '/api/public/sync'
+      fullPath: '/api/public/sync'
+      preLoaderRoute: typeof ApiPublicSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/version': {
       id: '/api/public/version'
       path: '/api/public/version'
@@ -140,6 +160,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicScanInvoiceRoute: ApiPublicScanInvoiceRoute,
   ApiPublicScanPlateRoute: ApiPublicScanPlateRoute,
+  ApiPublicSyncRoute: ApiPublicSyncRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport

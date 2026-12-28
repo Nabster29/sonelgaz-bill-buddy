@@ -6,6 +6,7 @@ import { deleteAccount } from "@/lib/api.gen";
 import { authProblem } from "@/lib/app/auth-errors";
 import { useI18n } from "@/lib/app/i18n";
 import { ltr } from "@/lib/app/billing";
+import { forgetSyncedAccount, syncNow, useSyncStatus } from "@/lib/app/sync";
 import { signIn, signOut, signUp, useSession } from "@/lib/supabase-auth";
 
 import { Field, Glass, PrimaryButton, QuietButton, T } from "./ui";
@@ -15,6 +16,7 @@ export function Account() {
   const { t } = useI18n();
   const toast = useToast();
   const { session, loading } = useSession();
+  const sync = useSyncStatus();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -43,6 +45,7 @@ export function Account() {
     setBusy(true);
     try {
       await deleteAccount();
+      forgetSyncedAccount();
       await signOut();
       setConfirming(false);
       toast.show({ message: t("accountDeleted") });
@@ -65,6 +68,16 @@ export function Account() {
         ) : session ? (
           <>
             <T>{t("signedInAs", { e: ltr(session.user.email ?? "") })}</T>
+            <View className="gap-stack" testID="sync">
+              <T className={sync === "failed" ? "text-[13px] text-elec" : "text-[13px] text-muted-foreground"}>
+                {t(sync === "failed" ? "syncFailed" : sync === "ok" ? "syncOk" : "syncing")}
+              </T>
+              {sync === "ok" || sync === "failed" ? (
+                <View className="flex-row">
+                  <QuietButton icon="arrow.triangle.2.circlepath" label={t(sync === "failed" ? "retry" : "syncNow")} onPress={() => void syncNow()} />
+                </View>
+              ) : null}
+            </View>
             <View className="flex-row">
               <QuietButton icon="rectangle.portrait.and.arrow.right" label={t("signOut")} onPress={() => void signOut()} />
             </View>

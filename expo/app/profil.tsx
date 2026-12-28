@@ -7,7 +7,8 @@ import { SegmentedControl } from "@/components/native";
 import { useToast } from "@/components/ui/Toast";
 import { useI18n } from "@/lib/app/i18n";
 import { clearPin, savePin, usePin } from "@/lib/app/pin";
-import { setState, useAppState, type Lang, type Profile } from "@/lib/app/store";
+import { setProfile, setState, useAppState, type Lang, type Profile } from "@/lib/app/store";
+import { useSyncStatus } from "@/lib/app/sync";
 
 export default function ProfileScreen() {
   const { t, lang } = useI18n();
@@ -15,7 +16,8 @@ export default function ProfileScreen() {
   const profile = useAppState((s) => s.profile);
   const { pin } = usePin();
   const [code, setCode] = useState("");
-  const edit = (key: keyof Profile) => (text: string) => setState({ profile: { ...profile, [key]: text } });
+  const edit = (key: keyof Profile) => (text: string) => setProfile({ ...profile, [key]: text });
+  const synced = useSyncStatus() !== "off";
 
   return (
     <Screen tab={false}>
@@ -24,7 +26,7 @@ export default function ProfileScreen() {
         <Field label={t("clientNo")} value={profile.clientNo} onChangeText={edit("clientNo")} keyboard="number-pad" />
         <Field label={t("phone")} value={profile.phone} onChangeText={edit("phone")} keyboard="phone-pad" />
         <Field label={t("email")} value={profile.email} onChangeText={edit("email")} keyboard="email-address" />
-        <T className="text-[13px] text-muted-foreground">{t("localOnly")}</T>
+        <T className="text-[13px] text-muted-foreground">{t(synced ? "syncedInfo" : "localOnly")}</T>
       </View>
 
       <View className="gap-stack">

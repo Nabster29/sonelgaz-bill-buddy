@@ -21,6 +21,7 @@ import { ToastHost } from "../components/ui/Toast";
 import { PinGate } from "../components/app/PinGate";
 import { LovableApiGate } from "../components/lovable-api-gate";
 import { useI18n } from "../lib/app/i18n";
+import { useAccountSync } from "../lib/app/sync";
 import { palette } from "../lib/theme";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -60,6 +61,7 @@ export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
   const { t } = useI18n();
+  useAccountSync();
   const colors = palette.dark;
   const subScreen = {
     headerShown: true,
