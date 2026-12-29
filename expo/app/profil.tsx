@@ -3,6 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { Account } from "@/components/app/Account";
+import { OwnAiSection } from "@/components/app/OwnAi";
 import { Card, Field, PrimaryButton, QuietButton, Screen, Segmented, T } from "@/components/app/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useI18n } from "@/lib/app/i18n";
@@ -82,6 +83,8 @@ export default function ProfileScreen() {
           )}
         </View>
       </Card>
+
+      <OwnAiSection />
 
       <Account />
 

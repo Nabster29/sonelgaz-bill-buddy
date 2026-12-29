@@ -468,6 +468,7 @@ export function Field({
   onChangeText,
   unit,
   keyboard = "decimal-pad",
+  placeholder,
   secure,
   maxLength,
   style,
@@ -476,13 +477,16 @@ export function Field({
   value: string;
   onChangeText: (text: string) => void;
   unit?: string;
-  keyboard?: "decimal-pad" | "number-pad" | "default" | "email-address" | "phone-pad";
+  /** "code" and "url" are for keys, model names and addresses: typed as is, and read left to right in both languages. */
+  keyboard?: "decimal-pad" | "number-pad" | "default" | "email-address" | "phone-pad" | "code" | "url";
+  placeholder?: string;
   secure?: boolean;
   maxLength?: number;
   style?: StyleProp<ViewStyle>;
 }) {
   const c = useThemeColors();
   const { rtl } = useI18n();
+  const technical = keyboard === "code" || keyboard === "url";
   return (
     <View style={[{ gap: space.inline }, style]}>
       <T className="text-[13px] font-semibold text-muted-foreground">{label}</T>
@@ -491,16 +495,16 @@ export function Field({
           accessibilityLabel={label}
           value={value}
           onChangeText={onChangeText}
-          keyboardType={keyboard}
+          keyboardType={keyboard === "code" ? "default" : keyboard}
           secureTextEntry={secure}
           maxLength={maxLength}
           autoCapitalize={keyboard === "default" && !secure ? "words" : "none"}
           autoCorrect={false}
-          placeholder={keyboard === "decimal-pad" ? "0" : undefined}
+          placeholder={placeholder ?? (keyboard === "decimal-pad" ? "0" : undefined)}
           placeholderTextColor={c.mutedForeground}
           selectionColor={c.primary}
           className="min-h-[44px] flex-1 text-[17px] font-semibold text-foreground"
-          style={{ textAlign: rtl ? "right" : "left", fontVariant: ["tabular-nums"] }}
+          style={{ textAlign: rtl && !technical ? "right" : "left", writingDirection: technical ? "ltr" : undefined, fontVariant: ["tabular-nums"] }}
         />
         {unit ? <RNText className="text-[13px] text-muted-foreground">{unit}</RNText> : null}
       </Well>

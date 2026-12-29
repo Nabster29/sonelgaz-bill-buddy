@@ -3,22 +3,20 @@ import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { Card, IconTile, Line, PrimaryButton, QuietButton, Screen, Segmented, T, TopBar, Well } from "@/components/app/ui";
+import { Card, IconTile, Line, PrimaryButton, QuietButton, Screen, T, TopBar, Well } from "@/components/app/ui";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import { useToast } from "@/components/ui/Toast";
-import { scanInvoice, type ScanInvoiceOutput } from "@/lib/api.gen";
 import { computeBill, FIXED_DUTY, formatAmount, HOUSING_TAX, ltr } from "@/lib/app/billing";
 import { useI18n } from "@/lib/app/i18n";
+import { ownAiProblem, useOwnAi } from "@/lib/app/own-ai";
+import { DEFAULT_MODELS, OwnAiError, ownAiReady, readInvoiceWithOwnAi, type InvoiceReading } from "@/lib/app/own-ai-core";
 import { getPhoto } from "@/lib/app/photo";
 import { addBill, currentQuarterLabel, removeBill } from "@/lib/app/store";
 import { success } from "@/lib/haptics";
-import { isBackendAvailable } from "@/lib/lovable-api";
-import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
-type Provider = "gemini" | "openai" | "claude";
-type Status = { kind: "idle" } | { kind: "reading" } | { kind: "failed"; message: string } | { kind: "done"; reading: ScanInvoiceOutput };
+type Status = { kind: "idle" } | { kind: "reading" } | { kind: "failed"; message: string } | { kind: "done"; reading: InvoiceReading };
 
 // A printed total within one dinar of the calculation counts as matching: bills round each line.
 const TOLERANCE = 1;
@@ -27,12 +25,14 @@ export default function ScanScreen() {
   const c = useThemeColors();
   const { t } = useI18n();
   const toast = useToast();
-  const { session, loading } = useSession();
-  const [provider, setProvider] = useState<Provider>("gemini");
+  // The scan calls the person's own AI straight from the phone: no account, no server of ours in between.
+  const own = useOwnAi();
+  const ready = ownAiReady(own.config);
+  const providerName = own.config.provider === "custom" ? t("aiCustom") : { gemini: "Gemini", openai: "OpenAI", claude: "Claude" }[own.config.provider];
+  const modelName = own.config.model.trim() || DEFAULT_MODELS[own.config.provider];
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   const scan = async (source: "camera" | "library") => {
-    if (!isBackendAvailable()) return toast.show({ message: t("backendOff") });
     const picked = await getPhoto(source);
     if ("problem" in picked) {
       if (picked.problem === "unavailable") toast.show({ message: t("cameraOff") });
@@ -42,7 +42,7 @@ export default function ScanScreen() {
     }
     setStatus({ kind: "reading" });
     try {
-      const reading = await scanInvoice({ ...picked.photo, provider });
+      const reading = await readInvoiceWithOwnAi(own.config, picked.photo);
       if (reading.kwh === null && reading.th === null) return setStatus({ kind: "failed", message: t("scanNothing") });
       setStatus({ kind: "done", reading });
       const total = computeBill({
@@ -60,8 +60,8 @@ export default function ScanScreen() {
       });
       success();
       toast.show({ message: t("savedAuto"), action: { label: t("undo"), onPress: () => removeBill(saved.id) } });
-    } catch {
-      setStatus({ kind: "failed", message: t("scanFailed") });
+    } catch (error) {
+      setStatus({ kind: "failed", message: error instanceof OwnAiError ? t("aiScanFailed", { e: ownAiProblem(t, error) }) : t("scanFailed") });
     }
   };
 
@@ -76,18 +76,18 @@ export default function ScanScreen() {
     <Screen>
       <TopBar title={t("tabScan")} />
 
-      {!loading && !session ? (
+      {own.loaded && !ready ? (
         <Card>
           <View className="items-center gap-item py-stack">
-            <IconTile icon="lock.fill" kind="plain" size={56} />
+            <IconTile icon="key.fill" kind="plain" size={56} />
             <T center className="text-[17px] font-extrabold">
-              {t("signInNeeded")}
+              {t("keyNeeded")}
             </T>
             <T center className="text-muted-foreground">
-              {t("signInDetail")}
+              {t("keyNeededDetail")}
             </T>
             <View className="self-stretch">
-              <PrimaryButton label={t("signIn")} onPress={() => router.push("/profil")} />
+              <PrimaryButton label={t("keyOpen")} onPress={() => router.push("/profil")} />
             </View>
           </View>
         </Card>
@@ -144,25 +144,16 @@ export default function ScanScreen() {
             <PrimaryButton
               label={status.kind === "failed" ? t("retry") : t("takePhoto")}
               onPress={() => scan("camera")}
-              disabled={status.kind === "reading" || loading}
+              disabled={status.kind === "reading" || !own.loaded}
             />
             <View className="flex-row">
               <QuietButton icon="photo" label={t("choosePhoto")} onPress={() => (status.kind === "reading" ? undefined : scan("library"))} />
             </View>
           </View>
 
-          <View className="gap-stack">
-            <T className="text-[13px] text-muted-foreground">{t("aiModel")}</T>
-            <Segmented<Provider>
-              options={[
-                { label: "Gemini", value: "gemini" },
-                { label: "OpenAI", value: "openai" },
-                { label: "Claude", value: "claude" },
-              ]}
-              value={provider}
-              onChange={setProvider}
-            />
-          </View>
+          <T className="text-[13px] text-muted-foreground">
+            {t("scanWith", { n: ltr(`${providerName} · ${modelName}`) })}
+          </T>
         </>
       )}
     </Screen>

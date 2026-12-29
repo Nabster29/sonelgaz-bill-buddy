@@ -8,10 +8,9 @@ import { useToast } from "@/components/ui/Toast";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import { applianceCost, formatAmount, parseNumber } from "@/lib/app/billing";
 import { useI18n, type StringKey } from "@/lib/app/i18n";
-import { scanPlate } from "@/lib/api.gen";
+import { ownAiProblem, useOwnAi } from "@/lib/app/own-ai";
+import { OwnAiError, ownAiReady, readPlateWithOwnAi } from "@/lib/app/own-ai-core";
 import { getPhoto } from "@/lib/app/photo";
-import { isBackendAvailable } from "@/lib/lovable-api";
-import { useSession } from "@/lib/supabase-auth";
 import { useEntrance } from "@/lib/motion";
 import { useThemeColors } from "@/lib/theme";
 
@@ -34,15 +33,14 @@ export default function AppliancesScreen() {
   const [hours, setHours] = useState("6");
   const [tier, setTier] = useState<TierChoice>("2");
   const toast = useToast();
-  const { session } = useSession();
+  const own = useOwnAi();
   const [readingPlate, setReadingPlate] = useState(false);
   const plate = async () => {
     if (readingPlate) return;
-    if (!session) {
-      toast.show({ message: t("signInNeeded"), action: { label: t("signIn"), onPress: () => router.push("/profil") } });
+    if (!ownAiReady(own.config)) {
+      toast.show({ message: t("keyNeeded"), action: { label: t("keyOpen"), onPress: () => router.push("/profil") } });
       return;
     }
-    if (!isBackendAvailable()) return toast.show({ message: t("backendOff") });
     const picked = await getPhoto("camera");
     if ("problem" in picked) {
       if (picked.problem === "unavailable") toast.show({ message: t("cameraOff") });
@@ -52,14 +50,14 @@ export default function AppliancesScreen() {
     }
     setReadingPlate(true);
     try {
-      const reading = await scanPlate(picked.photo);
+      const reading = await readPlateWithOwnAi(own.config, picked.photo);
       if (reading.watts === null) toast.show({ message: t("plateNothing") });
       else {
         setWatts(String(Math.round(reading.watts)));
         toast.show({ message: t("plateRead", { n: Math.round(reading.watts) }) });
       }
-    } catch {
-      toast.show({ message: t("scanFailed") });
+    } catch (error) {
+      toast.show({ message: error instanceof OwnAiError ? t("aiScanFailed", { e: ownAiProblem(t, error) }) : t("scanFailed") });
     } finally {
       setReadingPlate(false);
     }

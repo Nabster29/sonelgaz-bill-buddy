@@ -32,7 +32,7 @@ const fr: [string, string[]][] = [
   [
     "Photos de facture et de plaque",
     [
-      "Une photo que vous choisissez de faire lire est envoyée à un service d'intelligence artificielle (Google, OpenAI ou Anthropic selon le modèle choisi) uniquement pour y lire les chiffres. L'application ne la conserve pas.",
+      "Une photo que vous choisissez de faire lire part directement de votre appareil vers le service d'intelligence artificielle que vous avez choisi dans Profil (Google, OpenAI, Anthropic ou un service personnalisé), avec votre propre clé, uniquement pour y lire les chiffres. Elle ne passe pas par nos serveurs et l'application ne la conserve pas. Votre clé reste sur l'appareil.",
     ],
   ],
   [
@@ -69,7 +69,7 @@ const ar: [string, string[]][] = [
   [
     "صور الفاتورة ولوحة الجهاز",
     [
-      "تُرسل الصورة التي تختار قراءتها إلى خدمة ذكاء اصطناعي (Google أو OpenAI أو Anthropic حسب النموذج المختار) لقراءة الأرقام فقط. التطبيق لا يحتفظ بها.",
+      "تُرسل الصورة التي تختار قراءتها مباشرة من جهازك إلى خدمة الذكاء الاصطناعي التي اخترتها في الملف الشخصي (Google أو OpenAI أو Anthropic أو خدمة مخصّصة)، بمفتاحك الخاص، لقراءة الأرقام فقط. لا تمرّ عبر خوادمنا والتطبيق لا يحتفظ بها. مفتاحك يبقى على الجهاز.",
     ],
   ],
   [
