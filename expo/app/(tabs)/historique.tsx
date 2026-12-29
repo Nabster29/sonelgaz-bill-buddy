@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, Platform, StyleSheet, Text, View } from "react-native";
 import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,6 +10,7 @@ import { Card, Ground, Press, PrimaryButton, QuietButton, Segmented, T, TabEnter
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { useToast } from "@/components/ui/Toast";
 import { formatAmount, ltr } from "@/lib/app/billing";
+import { chronological } from "@/lib/app/history-order";
 import { exportCsv, printHtml } from "@/lib/app/export";
 import { useI18n } from "@/lib/app/i18n";
 import { removeBill, restoreHistory, useAppState, type SavedBill } from "@/lib/app/store";
@@ -183,7 +184,8 @@ export default function HistoryScreen() {
   const toast = useToast();
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
-  const history = useAppState((s) => s.history);
+  const saved = useAppState((s) => s.history);
+  const history = useMemo(() => chronological(saved), [saved]);
   const [view, setView] = useState<View_>("consumption");
   const recent = history.slice(-8);
 
@@ -196,7 +198,7 @@ export default function HistoryScreen() {
       .join("")}</table></body></html>`;
 
   const remove = (bill: SavedBill) => {
-    const before = history;
+    const before = saved;
     removeBill(bill.id);
     toast.show({ message: t("deleted"), action: { label: t("undo"), onPress: () => restoreHistory(before) } });
   };
@@ -258,7 +260,7 @@ export default function HistoryScreen() {
       <Ground />
       <TabEnter>
       <FlatList
-        data={[...history].reverse()}
+        data={history}
         keyExtractor={(b) => b.id}
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}

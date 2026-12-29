@@ -12,6 +12,7 @@ import {
   formatAmount,
   GAS_TIERS,
   HOUSING_TAX,
+  indexWentBack,
   kwhFromIndex,
   ltr,
   parseNumber,
@@ -50,6 +51,21 @@ export default function CalcScreen() {
   const th = mode === "consumption" ? parseNumber(thText) : thFromIndex(parseNumber(gasOld), parseNumber(gasNew), parseNumber(pcs));
   const bill = computeBill({ kwh, th, fixedDuty: FIXED_DUTY[duty], housingTax: HOUSING_TAX[tax], cash });
   const da = (n: number) => `${formatAmount(n)} DA`;
+  const elecBack = mode === "index" && indexWentBack(parseNumber(elecOld), parseNumber(elecNew));
+  const gasBack = mode === "index" && indexWentBack(parseNumber(gasOld), parseNumber(gasNew));
+  const tierLines = (energy: string, unit: string, parts: number[], amounts: number[], prices: readonly { price: number }[]) =>
+    parts.flatMap((q, i) =>
+      q > 0
+        ? [
+            <Line
+              key={`${unit}${i}`}
+              small
+              label={`${energy} — ${t("tier")} ${i + 1} : ${ltr(`${formatAmount(q, Number.isInteger(q) ? 0 : 2)} ${unit} × ${formatAmount(prices[i].price, 4)} DA`)}`}
+              value={da(amounts[i])}
+            />,
+          ]
+        : [],
+    );
 
   const save = () => {
     const saved = addBill({ label: period.trim() || currentQuarterLabel(), kwh: Math.round(kwh), th: Math.round(th), amount: Math.round(bill.total * 100) / 100 });
@@ -134,12 +150,22 @@ export default function CalcScreen() {
               <Field style={{ flex: 1 }} label={t("newIndex")} value={elecNew} onChangeText={setElecNew} />
               <Field style={{ width: 84 }} label={t("coefficient")} value={coef} onChangeText={setCoef} />
             </View>
+            {elecBack ? (
+              <T accessibilityRole="alert" className="text-[13px] font-semibold text-destructive">
+                {t("indexBelow")}
+              </T>
+            ) : null}
             <T className="text-[13px] font-semibold text-gas">{t("gas")}</T>
             <View className="flex-row gap-item">
               <Field style={{ flex: 1 }} label={t("oldIndexM3")} value={gasOld} onChangeText={setGasOld} />
               <Field style={{ flex: 1 }} label={t("newIndexM3")} value={gasNew} onChangeText={setGasNew} />
               <Field style={{ width: 84 }} label={t("pcs")} value={pcs} onChangeText={setPcs} />
             </View>
+            {gasBack ? (
+              <T accessibilityRole="alert" className="text-[13px] font-semibold text-destructive">
+                {t("indexBelow")}
+              </T>
+            ) : null}
           </View>
         )}
         </View>
@@ -179,7 +205,9 @@ export default function CalcScreen() {
         <T className="mb-stack text-[17px] font-extrabold">{t("detail")}</T>
         <Stagger>
           <Line dot={c.elecBright} label={t("htElec")} value={da(bill.htElec)} />
+          {tierLines(t("electricity"), t("kwh"), bill.elecParts, bill.elecHT, ELEC_TIERS)}
           <Line dot={c.gasBright} label={t("htGas")} value={da(bill.htGas)} />
+          {tierLines(t("gas"), t("th"), bill.gasParts, bill.gasHT, GAS_TIERS)}
           <Line label={t("subscription")} value={da(bill.subscription)} />
           <Line strong label={t("ht")} value={da(bill.ht)} />
           <Line label={t("vat9")} value={da(bill.vat9)} />
@@ -194,8 +222,12 @@ export default function CalcScreen() {
 
       <View className="gap-item">
         <Field label={t("period")} value={period} onChangeText={setPeriod} keyboard="default" />
-        <PrimaryButton label={t("saveBill")} onPress={save} />
+        <PrimaryButton label={t("saveBill")} onPress={save} disabled={elecBack || gasBack} />
       </View>
+
+      <T center className="text-[13px] text-muted-foreground">
+        {t("independent")}
+      </T>
     </Screen>
   );
 }

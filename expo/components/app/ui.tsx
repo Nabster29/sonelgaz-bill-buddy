@@ -612,12 +612,12 @@ export function useScreenMotion() {
 export const ScreenMotionProvider = ScreenMotionContext.Provider;
 
 /** One line of the bill: a name, an optional colored dot, and the amount. */
-export function Line({ label, value, dot, strong }: { label: string; value: string; dot?: string; strong?: boolean }) {
+export function Line({ label, value, dot, strong, small }: { label: string; value: string; dot?: string; strong?: boolean; small?: boolean }) {
   return (
     <View className="min-h-[36px] flex-row items-center gap-stack">
       {dot ? <View style={{ width: 10, height: 8, borderRadius: 4, backgroundColor: dot }} /> : null}
-      <T className={cn("flex-1", strong ? "font-bold" : "text-muted-foreground")}>{label}</T>
-      <RNText className={cn("text-[15px] font-semibold text-foreground", strong && "font-extrabold")} style={{ fontVariant: ["tabular-nums"] }}>
+      <T className={cn("flex-1", strong ? "font-bold" : "text-muted-foreground", small && "text-[13px]")}>{label}</T>
+      <RNText className={cn("text-[15px] font-semibold text-foreground", strong && "font-extrabold", small && "text-[13px] text-muted-foreground")} style={{ fontVariant: ["tabular-nums"] }}>
         {value}
       </RNText>
     </View>

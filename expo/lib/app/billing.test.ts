@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { applianceCost, computeBill, kwhFromIndex, projectConsumption, splitTiers, thFromIndex, tierWarning, ELEC_TIERS, GAS_TIERS } from "./billing";
+import { applianceCost, applianceTier, indexWentBack, computeBill, kwhFromIndex, projectConsumption, splitTiers, thFromIndex, tierWarning, ELEC_TIERS, GAS_TIERS } from "./billing";
 
 const current = { fixedDuty: 200, housingTax: 200, cash: true };
 
@@ -55,4 +55,16 @@ test("a 1000 W appliance costs one kWh per hour at the tier price with VAT", () 
   expect(cost.hour.kwh).toBe(1);
   expect(cost.hour.cost).toBeCloseTo(4.812 * 1.19, 6);
   expect(cost.month.kwh).toBe(60);
+});
+
+test("a new index below the old one is an error, not a consumption of zero", () => {
+  expect(indexWentBack(12990, 12450)).toBe(true);
+  expect(indexWentBack(12450, 12990)).toBe(false);
+  expect(indexWentBack(12450, 12450)).toBe(false);
+});
+
+test("an appliance's tier follows its own monthly energy", () => {
+  expect(applianceTier(10, 6)).toBe(0); // 1,8 kWh a month
+  expect(applianceTier(100, 24)).toBe(1); // 72 kWh a month
+  expect(applianceTier(1500, 6)).toBe(2); // 270 kWh a month
 });

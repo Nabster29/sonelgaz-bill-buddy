@@ -4,9 +4,10 @@ import { Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { Card, Field, Press, QuietButton, Screen, Segmented, T, TopBar } from "@/components/app/ui";
+import { Toggle } from "@/components/native";
 import { useToast } from "@/components/ui/Toast";
 import { RollingNumber } from "@/components/ui/RollingNumber";
-import { applianceCost, formatAmount, parseNumber } from "@/lib/app/billing";
+import { applianceCost, applianceTier, ELEC_TIERS, formatAmount, ltr, parseNumber } from "@/lib/app/billing";
 import { useI18n, type StringKey } from "@/lib/app/i18n";
 import { ownAiProblem, useOwnAi } from "@/lib/app/own-ai";
 import { OwnAiError, ownAiReady, readPlateWithOwnAi } from "@/lib/app/own-ai-core";
@@ -31,7 +32,8 @@ export default function AppliancesScreen() {
   const enter = useEntrance("appliances");
   const [watts, setWatts] = useState("1500");
   const [hours, setHours] = useState("6");
-  const [tier, setTier] = useState<TierChoice>("2");
+  const [forced, setForced] = useState(false);
+  const [choice, setChoice] = useState<TierChoice>("2");
   const toast = useToast();
   const own = useOwnAi();
   const [readingPlate, setReadingPlate] = useState(false);
@@ -62,7 +64,9 @@ export default function AppliancesScreen() {
       setReadingPlate(false);
     }
   };
-  const cost = applianceCost(parseNumber(watts), parseNumber(hours), Number(tier));
+  const auto = applianceTier(parseNumber(watts), parseNumber(hours));
+  const tier = forced ? Number(choice) : auto;
+  const cost = applianceCost(parseNumber(watts), parseNumber(hours), tier);
   const rows = [
     { label: t("perHour"), value: cost.hour },
     { label: t("perDay"), value: cost.day },
@@ -106,15 +110,36 @@ export default function AppliancesScreen() {
         </View>
         <View className="gap-stack">
           <T className="text-[13px] text-muted-foreground">{t("priceTier")}</T>
-          <Segmented
-            options={[
-              { label: `${t("tier")} 1`, value: "0" },
-              { label: `${t("tier")} 2`, value: "1" },
-              { label: `${t("tier")} 3`, value: "2" },
-            ]}
-            value={tier}
-            onChange={setTier}
-          />
+          <Card>
+            <View className="gap-item">
+              <View>
+                <T className="text-[17px] font-extrabold">{t("tierAuto", { n: tier + 1, p: ltr(formatAmount(ELEC_TIERS[tier].price, 4)) })}</T>
+                <T className="text-[13px] text-muted-foreground">
+                  {forced ? t("tierForced") : t("tierAutoWhy", { k: ltr(formatAmount(cost.month.kwh, 2)) })}
+                </T>
+              </View>
+              <Toggle
+                label={t("tierForce")}
+                detail={t("tierForceDetail")}
+                value={forced}
+                onChange={(on) => {
+                  if (on) setChoice(String(auto) as TierChoice);
+                  setForced(on);
+                }}
+              />
+              {forced ? (
+                <Segmented
+                  options={[
+                    { label: `${t("tier")} 1`, value: "0" },
+                    { label: `${t("tier")} 2`, value: "1" },
+                    { label: `${t("tier")} 3`, value: "2" },
+                  ]}
+                  value={choice}
+                  onChange={setChoice}
+                />
+              ) : null}
+            </View>
+          </Card>
         </View>
         </View>
       </Animated.View>

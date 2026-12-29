@@ -91,6 +91,10 @@ export default function ProfileScreen() {
       <View className="flex-row">
         <QuietButton icon="doc.text" label={t("privacy")} onPress={() => router.push("/confidentialite")} />
       </View>
+
+      <T center className="text-[13px] text-muted-foreground">
+        {t("independent")}
+      </T>
     </Screen>
   );
 }

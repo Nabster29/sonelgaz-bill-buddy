@@ -50,6 +50,11 @@ export function thFromIndex(oldIndexM3: number, newIndexM3: number, pcs = DEFAUL
   return positive((newIndexM3 - oldIndexM3) * pcs);
 }
 
+/** True when a meter reading went backwards: the new index is below the old one. */
+export function indexWentBack(oldIndex: number, newIndex: number): boolean {
+  return Number.isFinite(oldIndex) && Number.isFinite(newIndex) && newIndex < oldIndex;
+}
+
 export type BillInput = {
   kwh: number;
   th: number;
@@ -144,6 +149,15 @@ export function applianceCost(watts: number, hoursPerDay: number, tier: number) 
   const dayKwh = hourKwh * Math.min(24, positive(hoursPerDay));
   const make = (kwh: number): ApplianceCost => ({ kwh, cost: kwh * perKwh });
   return { hour: make(hourKwh), day: make(dayKwh), month: make(dayKwh * 30) };
+}
+
+/**
+ * 0, 1 or 2: the electricity tier an appliance reaches on its own.
+ * Tiers are counted per quarter, so its monthly energy is taken over three months.
+ */
+export function applianceTier(watts: number, hoursPerDay: number): number {
+  const monthKwh = (positive(watts) / 1000) * Math.min(24, positive(hoursPerDay)) * 30;
+  return tierIndex(monthKwh * 3, ELEC_TIERS);
 }
 
 /** "3 000,93": two decimals, a comma, thousands in groups of three. */
