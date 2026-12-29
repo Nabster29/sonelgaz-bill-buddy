@@ -174,14 +174,27 @@ function Trend({ bills, view, service }: { bills: SavedBill[]; view: View_; serv
           </View>
         ) : null}
       </View>
-      <View className="flex-row">
-        {bills.map((b, i) => (
-          // Past eight points the columns are too narrow for every label: every other one is written, the latest included.
-          <Text key={b.id} className="flex-1 text-center text-[11px] text-muted-foreground" numberOfLines={1}>
-            {n > 8 && (n - 1 - i) % 2 === 1 ? "" : b.label.replace(" 20", " ")}
-          </Text>
-        ))}
-      </View>
+      {n > 8 ? (
+        // Past eight points the columns are too narrow for every label: every other one is written, the latest
+        // included, each centered under its point and free to be wider than its column.
+        <View style={{ height: 16 }}>
+          {bills.map((b, i) =>
+            (n - 1 - i) % 2 === 0 && width > 0 ? (
+              <Text key={b.id} className="text-center text-[11px] text-muted-foreground" numberOfLines={1} style={{ position: "absolute", width: 44, left: x(i) - 22 }}>
+                {b.label.replace(" 20", " ")}
+              </Text>
+            ) : null,
+          )}
+        </View>
+      ) : (
+        <View className="flex-row">
+          {bills.map((b) => (
+            <Text key={b.id} className="flex-1 text-center text-[11px] text-muted-foreground" numberOfLines={1}>
+              {b.label.replace(" 20", " ")}
+            </Text>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
