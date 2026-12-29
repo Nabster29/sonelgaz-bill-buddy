@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { Children, createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { Children, createContext, Fragment, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -19,7 +19,18 @@ import {
   type ViewInstance,
   type ViewStyle,
 } from "react-native";
-import Animated, { useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from "react-native-reanimated";
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedProps,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withSequence,
+  withSpring,
+  withTiming,
+  type SharedValue,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from "react-native-svg";
 
@@ -27,7 +38,7 @@ import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { useI18n } from "@/lib/app/i18n";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { keyboardScrollProps, tempo, useReduceMotion } from "@/lib/motion";
+import { keyboardScrollProps, useReduceMotion } from "@/lib/motion";
 import { symbolProps } from "@/lib/symbols";
 import { radius, space, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -37,15 +48,33 @@ type Icon = Parameters<typeof symbolProps>[0];
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-const settle = (duration: number) => ({ dampingRatio: 1, duration });
+// The owner's motion figures: one curve for everything that fills or enters, and a time for each kind of move.
+const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
+const RING_MS = 1300;
+const COUNT_MS = 1200;
+const BAR_MS = 1100;
+const PRESS_MS = 120;
+const RIPPLE_MS = 600;
+const TAB_MS = 400;
+const TAB_RISE = 14;
+const LINE_MS = 420;
+const LINE_SLIDE = 8;
+const LINE_FIRST_MS = 50;
+const LINE_STEP_MS = 70;
+const PRESS_SCALE = 0.05;
+// Release: a spring that overshoots a little before it rests.
+const RELEASE = { dampingRatio: 0.38, duration: 520 } as const;
 
 // What a Screen shares with the animated parts inside it: a number that changes each time the screen is opened again
 // (so gauges and bars fill again), and a way to hear the screen scroll (so a block can appear once it is in view).
 type ScreenMotion = { replay: number; onScroll: (listener: () => void) => () => void };
 const ScreenMotionContext = createContext<ScreenMotion>({ replay: 0, onScroll: () => () => {} });
 
-/** A 0 → 1 value that settles on `target`, starting again from zero each time its screen is opened. */
-function useFill(target: number, duration = 900) {
+/**
+ * A 0 → 1 value that runs to `target` on the shared curve. It starts again from zero each time its screen is opened;
+ * with `restart`, also each time the target (or `trigger`) changes.
+ */
+function useFill(target: number, duration: number, restart = false, trigger?: number) {
   const { replay } = useContext(ScreenMotionContext);
   const reduce = useReduceMotion();
   const value = useSharedValue(0);
@@ -55,43 +84,35 @@ function useFill(target: number, duration = 900) {
       value.value = target;
       return;
     }
-    if (played.current !== replay) {
+    if (restart || played.current !== replay) {
       played.current = replay;
+      cancelAnimation(value);
       value.value = 0;
     }
-    value.value = withSpring(target, settle(duration));
-  }, [target, replay, reduce, duration, value]);
+    value.value = withTiming(target, { duration, easing: EASE });
+  }, [target, replay, reduce, duration, restart, trigger, value]);
   return value;
 }
 
-/** A number that counts up to its value: from zero when its screen opens, then from where it stands. */
+/** A number that counts up from zero to its value, each time the value changes or its screen is opened. */
 export function CountUp({ value, format, className, style }: { value: number; format: (value: number) => string; className?: string; style?: StyleProp<TextStyle> }) {
   const { replay } = useContext(ScreenMotionContext);
   const reduce = useReduceMotion();
   const [shown, setShown] = useState(reduce ? value : 0);
-  const current = useRef(reduce ? value : 0);
-  const played = useRef(replay);
   useEffect(() => {
     if (reduce) {
-      current.current = value;
       setShown(value);
       return;
     }
-    if (played.current !== replay) {
-      played.current = replay;
-      current.current = 0;
-    }
-    const from = current.current;
     const started = Date.now();
     let frame = 0;
     const step = () => {
-      const t = Math.min(1, (Date.now() - started) / 800);
-      // Ease out: fast at first, settling on the amount.
-      const next = from + (value - from) * (1 - Math.pow(1 - t, 3));
-      current.current = next;
-      setShown(next);
+      const t = Math.min(1, (Date.now() - started) / COUNT_MS);
+      // easeOutCubic: progress = 1 - (1 - t)^3.
+      setShown(value * (1 - Math.pow(1 - t, 3)));
       if (t < 1) frame = requestAnimationFrame(step);
     };
+    setShown(0);
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [value, replay, reduce]);
@@ -102,27 +123,29 @@ export function CountUp({ value, format, className, style }: { value: number; fo
   );
 }
 
-/** Children that appear one after the other, the first time the block scrolls into view. */
+/** Children that slide in one after the other when the block scrolls into view, again each time its screen is opened. */
 export function Stagger({ children }: { children: ReactNode }) {
-  const { onScroll } = useContext(ScreenMotionContext);
+  const { onScroll, replay } = useContext(ScreenMotionContext);
   const reduce = useReduceMotion();
+  const { rtl } = useI18n();
   const { height } = useWindowDimensions();
   const ref = useRef<ViewInstance>(null);
-  const [shown, setShown] = useState(false);
+  const [shownAt, setShownAt] = useState<number | null>(null);
+  const shown = shownAt === replay;
   useEffect(() => {
     if (shown) return;
-    const check = () => ref.current?.measureInWindow((_x, y, _w, h) => (y < height - 72 && y + h > 0 ? setShown(true) : undefined));
+    const check = () => ref.current?.measureInWindow((_x, y, _w, h) => (y < height - 72 && y + h > 0 ? setShownAt(replay) : undefined));
     const frame = requestAnimationFrame(check);
     const off = onScroll(check);
     return () => {
       cancelAnimationFrame(frame);
       off();
     };
-  }, [shown, height, onScroll]);
+  }, [shown, replay, height, onScroll]);
   return (
     <View ref={ref} collapsable={false}>
       {Children.toArray(children).map((child, i) => (
-        <StaggerItem key={i} index={i} shown={shown || reduce} still={reduce}>
+        <StaggerItem key={i} index={i} shown={shown || reduce} still={reduce} from={rtl ? LINE_SLIDE : -LINE_SLIDE}>
           {child}
         </StaggerItem>
       ))}
@@ -130,19 +153,64 @@ export function Stagger({ children }: { children: ReactNode }) {
   );
 }
 
-function StaggerItem({ children, index, shown, still }: { children: ReactNode; index: number; shown: boolean; still: boolean }) {
+function StaggerItem({ children, index, shown, still, from }: { children: ReactNode; index: number; shown: boolean; still: boolean; from: number }) {
   const progress = useSharedValue(still ? 1 : 0);
   useEffect(() => {
-    if (shown) progress.value = still ? 1 : withDelay(index * 55, withSpring(1, settle(tempo.card)));
+    if (still) progress.value = 1;
+    else if (shown) progress.value = withDelay(LINE_FIRST_MS + index * LINE_STEP_MS, withTiming(1, { duration: LINE_MS, easing: EASE }));
+    else {
+      cancelAnimation(progress);
+      progress.value = 0;
+    }
   }, [shown, still, index, progress]);
-  const rise = useAnimatedStyle(() => ({ opacity: progress.value, transform: [{ translateY: (1 - progress.value) * 12 }] }));
-  return <Animated.View style={rise}>{children}</Animated.View>;
+  const slide = useAnimatedStyle(() => ({ opacity: progress.value, transform: [{ translateX: (1 - progress.value) * from }] }));
+  return <Animated.View style={slide}>{children}</Animated.View>;
+}
+
+/** The feel of a touch: sinks in 0.12 s, and springs back on release, even after the quickest tap. */
+function usePressFeel() {
+  const pressed = useSharedValue(0);
+  const since = useRef(0);
+  const reduce = useReduceMotion();
+  const onPressIn = () => {
+    since.current = Date.now();
+    pressed.value = withTiming(1, { duration: PRESS_MS, easing: Easing.out(Easing.quad) });
+  };
+  const onPressOut = () => {
+    const left = Math.max(0, PRESS_MS - (Date.now() - since.current));
+    const back = reduce ? withTiming(0, { duration: PRESS_MS }) : withSpring(0, RELEASE);
+    // A quick tap still sinks all the way before it springs back.
+    pressed.value = left > 0 ? withSequence(withTiming(1, { duration: left, easing: Easing.out(Easing.quad) }), back) : back;
+  };
+  return { pressed, onPressIn, onPressOut };
+}
+
+/** A tab's content rising into place each time the tab is opened. */
+export function TabEnter({ children }: { children: ReactNode }) {
+  const reduce = useReduceMotion();
+  const progress = useSharedValue(reduce ? 1 : 0);
+  useFocusEffect(
+    useCallback(() => {
+      if (reduce) {
+        progress.value = 1;
+        return;
+      }
+      progress.value = 0;
+      progress.value = withTiming(1, { duration: TAB_MS, easing: EASE });
+      return () => {
+        cancelAnimation(progress);
+        progress.value = 0;
+      };
+    }, [reduce, progress]),
+  );
+  const rise = useAnimatedStyle(() => ({ opacity: progress.value, transform: [{ translateY: (1 - progress.value) * TAB_RISE }] }));
+  return <Animated.View style={[{ flex: 1 }, rise]}>{children}</Animated.View>;
 }
 
 /** The pressed-in look that fades over a surface while a finger is on it. */
-function PressedShade({ pressed, radius: corner, solid }: { pressed: { value: number }; radius: number; solid?: boolean }) {
+function PressedShade({ pressed, radius: corner, solid }: { pressed: SharedValue<number>; radius: number; solid?: boolean }) {
   const c = useThemeColors();
-  const shade = useAnimatedStyle(() => ({ opacity: pressed.value }));
+  const shade = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, pressed.value)) }));
   return (
     <Animated.View
       pointerEvents="none"
@@ -175,18 +243,14 @@ export function T({ className, style, center, ...props }: TextProps & { center?:
  */
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const c = useThemeColors();
-  const pressed = useSharedValue(0);
-  const sink = useAnimatedStyle(() => ({ transform: [{ scale: 1 - pressed.value * 0.015 }] }));
+  const { pressed, onPressIn, onPressOut } = usePressFeel();
+  const sink = useAnimatedStyle(() => ({ transform: [{ scale: 1 - pressed.value * PRESS_SCALE }] }));
   return (
     <AnimatedPressable
       accessible={false}
       focusable={false}
-      onPressIn={() => {
-        pressed.value = withSpring(1, settle(tempo.press));
-      }}
-      onPressOut={() => {
-        pressed.value = withSpring(0, settle(tempo.press));
-      }}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
       style={[
         {
           borderRadius: radius.hero,
@@ -263,11 +327,11 @@ export function Press({
   ripple?: boolean;
 }) {
   const c = useThemeColors();
-  const pressed = useSharedValue(0);
+  const { pressed, onPressIn, onPressOut } = usePressFeel();
   const wave = useSharedValue(1);
   const waveX = useSharedValue(0);
   const waveY = useSharedValue(0);
-  const dip = useAnimatedStyle(() => ({ transform: [{ scale: 1 - pressed.value * 0.04 }] }));
+  const dip = useAnimatedStyle(() => ({ transform: [{ scale: 1 - pressed.value * PRESS_SCALE }] }));
   const spread = useAnimatedStyle(() => ({
     left: waveX.value - WAVE,
     top: waveY.value - WAVE,
@@ -282,16 +346,14 @@ export function Press({
       accessibilityLabel={label}
       disabled={disabled}
       onPressIn={(event: GestureResponderEvent) => {
-        pressed.value = withSpring(1, settle(tempo.press));
+        onPressIn();
         if (!ripple) return;
         waveX.value = event.nativeEvent.locationX ?? 0;
         waveY.value = event.nativeEvent.locationY ?? 0;
         wave.value = 0;
-        wave.value = withTiming(1, { duration: 520 });
+        wave.value = withTiming(1, { duration: RIPPLE_MS, easing: Easing.out(Easing.quad) });
       }}
-      onPressOut={() => {
-        pressed.value = withSpring(0, settle(tempo.press));
-      }}
+      onPressOut={onPressOut}
       onPress={() => {
         tick();
         onPress();
@@ -489,10 +551,13 @@ export function Screen({ children, tab = true }: { children: ReactNode; tab?: bo
   const top = tab && Platform.OS !== "ios" ? insets.top + space.item : space.item;
   const bottom = tab ? (Platform.OS === "web" ? clearance : space.group) : insets.bottom + space.group;
   const motion = useScreenMotion();
+  // Tabs rise into place when opened; pushed screens keep the system's own transition.
+  const Enter = tab ? TabEnter : Fragment;
   return (
     <ScreenMotionContext.Provider value={motion.value}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <Ground />
+      <Enter>
       <ScrollView
         {...keyboardScrollProps}
         contentInsetAdjustmentBehavior="automatic"
@@ -506,6 +571,7 @@ export function Screen({ children, tab = true }: { children: ReactNode; tab?: bo
       >
         {children}
       </ScrollView>
+      </Enter>
     </KeyboardAvoidingView>
     </ScreenMotionContext.Provider>
   );
@@ -553,7 +619,7 @@ export function Line({ label, value, dot, strong }: { label: string; value: stri
 
 /** A bar's fill that grows to its level. */
 function BarFill({ share, colors }: { share: number; colors: readonly [string, string, ...string[]] }) {
-  const level = useFill(Math.max(0, Math.min(1, Number.isFinite(share) ? share : 0)), 700);
+  const level = useFill(Math.max(0, Math.min(1, Number.isFinite(share) ? share : 0)), BAR_MS);
   const grow = useAnimatedStyle(() => ({ width: `${level.value * 100}%` }));
   return (
     <Animated.View style={[{ height: 8, borderRadius: 4, overflow: "hidden" }, grow]}>
@@ -589,9 +655,10 @@ export function GradientBar({ share }: { share: number }) {
 }
 
 /** One arc of the gauge, drawn clockwise from the top, sweeping to its share of the ring. */
-function GaugeArc({ share, paint, mid, r, stroke }: { share: number; paint: string; mid: number; r: number; stroke: number }) {
+function GaugeArc({ share, paint, mid, r, stroke, amount }: { share: number; paint: string; mid: number; r: number; stroke: number; amount?: number }) {
   const round = 2 * Math.PI * r;
-  const level = useFill(share);
+  // Empties and fills again on every new result, in step with the amount counting up.
+  const level = useFill(share, RING_MS, true, amount);
   const sweep = useAnimatedProps(() => ({ strokeDashoffset: round * (1 - level.value), opacity: level.value > 0.004 ? 1 : 0 }));
   return (
     <AnimatedCircle
@@ -613,7 +680,7 @@ function GaugeArc({ share, paint, mid, r, stroke }: { share: number; paint: stri
  * The total as a ring: the blue arc is electricity's share of the bill, the orange arc is gas's,
  * and the empty part of the track is the subscription, taxes and duties. Its children sit on a raised disc inside.
  */
-export function Gauge({ elec, gas, label, children, size = 240 }: { elec: number; gas: number; label: string; children: ReactNode; size?: number }) {
+export function Gauge({ elec, gas, amount, label, children, size = 240 }: { elec: number; gas: number; /** The figure shown inside: the ring fills again whenever it changes. */ amount?: number; label: string; children: ReactNode; size?: number }) {
   const c = useThemeColors();
   const stroke = 14;
   const mid = size / 2;
@@ -636,8 +703,8 @@ export function Gauge({ elec, gas, label, children, size = 240 }: { elec: number
           </SvgGradient>
         </Defs>
         <Circle cx={mid} cy={mid} r={r} fill="none" stroke={c.track} strokeWidth={stroke} />
-        <GaugeArc share={both} paint="url(#gaugeGas)" mid={mid} r={r} stroke={stroke} />
-        <GaugeArc share={e} paint="url(#gaugeElec)" mid={mid} r={r} stroke={stroke} />
+        <GaugeArc share={both} paint="url(#gaugeGas)" mid={mid} r={r} stroke={stroke} amount={amount} />
+        <GaugeArc share={e} paint="url(#gaugeElec)" mid={mid} r={r} stroke={stroke} amount={amount} />
       </Svg>
       <View
         style={{

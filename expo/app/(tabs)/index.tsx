@@ -67,6 +67,7 @@ export default function CalcScreen() {
             <Gauge
               elec={bill.htElec / bill.total}
               gas={bill.htGas / bill.total}
+              amount={bill.total}
               label={`${t("total")} ${da(bill.total)}. ${t("electricity")} ${da(bill.htElec)}, ${t("gas")} ${da(bill.htGas)}`}
             >
               <T center className="text-[11px] font-bold uppercase text-muted-foreground" style={{ letterSpacing: 1.6 }}>

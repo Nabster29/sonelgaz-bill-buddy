@@ -3,7 +3,7 @@ import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { SymbolView } from "expo-symbols";
 import { useEffect, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useReduceMotion } from "@/lib/motion";
@@ -20,13 +20,15 @@ export function useTabBarClearance(): number {
   return BAR_HEIGHT + BAR_GAP * 2 + useSafeAreaInsets().bottom;
 }
 
-/** The icon of the tab that was just chosen dips, then bounces back to size. */
+/** The icon of the tab that was just chosen bounces up to size. */
 function Bounce({ active, children }: { active: boolean; children: ReactNode }) {
   const reduce = useReduceMotion();
   const scale = useSharedValue(1);
   useEffect(() => {
     if (!active || reduce) return;
-    scale.value = withSequence(withTiming(0.7, { duration: 90 }), withSpring(1, { dampingRatio: 0.45, duration: 520 }));
+    // Starts small and overshoots its size before it rests: the curve itself carries the bounce.
+    scale.value = 0.72;
+    scale.value = withTiming(1, { duration: 480, easing: Easing.bezier(0.3, 1.4, 0.5, 1) });
   }, [active, reduce, scale]);
   const bounce = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return <Animated.View style={bounce}>{children}</Animated.View>;

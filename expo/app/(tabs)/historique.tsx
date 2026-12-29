@@ -5,7 +5,7 @@ import { FlatList, Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, G, Line as SvgLine, LinearGradient as SvgGradient, Path, Stop } from "react-native-svg";
 
-import { Card, Ground, Press, PrimaryButton, QuietButton, Segmented, T, TopBar } from "@/components/app/ui";
+import { Card, Ground, Press, PrimaryButton, QuietButton, Segmented, T, TabEnter, TopBar } from "@/components/app/ui";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { useToast } from "@/components/ui/Toast";
 import { formatAmount, ltr } from "@/lib/app/billing";
@@ -174,6 +174,7 @@ export default function HistoryScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Ground />
+      <TabEnter>
       <FlatList
         data={[...history].reverse()}
         keyExtractor={(b) => b.id}
@@ -231,6 +232,7 @@ export default function HistoryScreen() {
           </View>
         )}
       />
+      </TabEnter>
     </View>
   );
 }
