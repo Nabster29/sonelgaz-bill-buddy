@@ -32,7 +32,7 @@ type Rate = "old" | "current";
 
 export default function CalcScreen() {
   const c = useThemeColors();
-  const { t } = useI18n();
+  const { t, rtl } = useI18n();
   const toast = useToast();
   const enter = useEntrance("calc");
   const service = useService();
@@ -55,7 +55,7 @@ export default function CalcScreen() {
     mode === "consumption" ? parseNumber(kwhText) : kwhFromIndex(parseNumber(elecOld), parseNumber(elecNew), parseNumber(coef));
   const th = mode === "consumption" ? parseNumber(thText) : thFromIndex(parseNumber(gasOld), parseNumber(gasNew), parseNumber(pcs));
   const bill = computeBill({ kwh, th, fixedDuty: FIXED_DUTY[duty], housingTax: HOUSING_TAX[tax], cash });
-  const da = (n: number) => `${formatAmount(n)} DA`;
+  const da = (n: number) => `${ltr(formatAmount(n))} ${t("da")}`;
   const elecBack = mode === "index" && indexWentBack(parseNumber(elecOld), parseNumber(elecNew));
   const gasBack = mode === "index" && indexWentBack(parseNumber(gasOld), parseNumber(gasNew));
   const tierLines = (energy: string, unit: string, parts: number[], amounts: number[], prices: readonly { price: number }[]) =>
@@ -65,7 +65,7 @@ export default function CalcScreen() {
             <Line
               key={`${unit}${i}`}
               small
-              label={`${energy} — ${t("tier")} ${i + 1} : ${ltr(`${formatAmount(q, Number.isInteger(q) ? 0 : 2)} ${unit} × ${formatAmount(prices[i].price, 4)} DA`)}`}
+              label={`${energy} — ${t("tier")} ${i + 1} : ${ltr(`${formatAmount(q, Number.isInteger(q) ? 0 : 2)} ${unit} × ${formatAmount(prices[i].price, 4)} ${t("da")}`)}`}
               value={da(amounts[i])}
             />,
           ]
@@ -99,9 +99,9 @@ export default function CalcScreen() {
               <T center className="text-[11px] font-bold uppercase text-muted-foreground" style={{ letterSpacing: 1.6 }}>
                 {t("total")}
               </T>
-              <View className="flex-row items-baseline gap-inline" style={{ direction: "ltr" }}>
+              <View className="items-baseline gap-inline" style={{ direction: "ltr", flexDirection: rtl ? "row-reverse" : "row" }}>
                 <CountUp value={bill.total} format={(v) => formatAmount(v)} className="text-[28px] font-extrabold text-foreground" style={{ lineHeight: 34 }} />
-                <T className="text-[13px] font-semibold text-muted-foreground">DA</T>
+                <T className="text-[13px] font-semibold text-muted-foreground">{t("da")}</T>
               </View>
               <T center className="text-[13px] font-semibold text-muted-foreground">
                 {period.trim() || currentQuarterLabel()}
@@ -188,8 +188,8 @@ export default function CalcScreen() {
               <T className="text-[13px] text-muted-foreground">{t("fixedDuty")}</T>
               <Segmented
                 options={[
-                  { label: `${t("old")} · 100 DA`, value: "old" },
-                  { label: `${t("current")} · 200 DA`, value: "current" },
+                  { label: `${t("old")} · ${ltr("100")} ${t("da")}`, value: "old" },
+                  { label: `${t("current")} · ${ltr("200")} ${t("da")}`, value: "current" },
                 ]}
                 value={duty}
                 onChange={setDuty}
@@ -199,8 +199,8 @@ export default function CalcScreen() {
               <T className="text-[13px] text-muted-foreground">{t("housingTax")}</T>
               <Segmented
                 options={[
-                  { label: `${t("old")} · 150 DA`, value: "old" },
-                  { label: `${t("current")} · 200 DA`, value: "current" },
+                  { label: `${t("old")} · ${ltr("150")} ${t("da")}`, value: "old" },
+                  { label: `${t("current")} · ${ltr("200")} ${t("da")}`, value: "current" },
                 ]}
                 value={tax}
                 onChange={setTax}

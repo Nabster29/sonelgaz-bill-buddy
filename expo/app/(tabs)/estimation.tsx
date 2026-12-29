@@ -4,7 +4,7 @@ import { View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { ServiceSwitch } from "@/components/app/ServiceSwitch";
-import { Card, Field, GradientBar, IconTile, Screen, T, TierBar, TopBar, Well } from "@/components/app/ui";
+import { BigAmount, Card, Field, GradientBar, IconTile, Screen, T, TierBar, TopBar, Well } from "@/components/app/ui";
 import { DateField } from "@/components/native";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import {
@@ -130,9 +130,7 @@ export default function EstimateScreen() {
       <Animated.View entering={enter(0)}>
         <Card>
           <T className="text-[13px] text-muted-foreground">{t("estimated")}</T>
-          <View className="flex-row" style={{ direction: "ltr" }}>
-            <RollingNumber value={valid ? bill.total : 0} format={(v) => formatAmount(v)} size={40} weight="heavy" unit="DA" color={c.foreground} />
-          </View>
+          <BigAmount value={valid ? bill.total : 0} />
           <T className="mt-stack text-[13px] text-muted-foreground">
             {valid ? t("dayOf", { a: Math.max(0, elapsed), b: total }) : t("datesInvalid")}
           </T>

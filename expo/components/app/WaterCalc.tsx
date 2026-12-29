@@ -26,14 +26,14 @@ export function useWaterForm() {
 /** The water (ADE) bill on the Calcul screen: the total in the gauge, the inputs, and every line of the calculation. */
 export function WaterCalc({ form }: { form: ReturnType<typeof useWaterForm> }) {
   const c = useThemeColors();
-  const { t } = useI18n();
+  const { t, rtl } = useI18n();
   const toast = useToast();
   const { mode, cash, period } = form;
 
   const m3 = mode === "consumption" ? parseNumber(form.m3Text) : m3FromIndex(parseNumber(form.oldIndex), parseNumber(form.newIndex));
   const bill = computeWaterBill({ m3, cash });
   const back = mode === "index" && indexWentBack(parseNumber(form.oldIndex), parseNumber(form.newIndex));
-  const da = (n: number) => `${formatAmount(n)} DA`;
+  const da = (n: number) => `${ltr(formatAmount(n))} ${t("da")}`;
   const label = period.trim() || currentQuarterLabel();
   const tierLines = (name: string, amounts: number[], price: (i: number) => number) =>
     bill.parts.flatMap((q, i) =>
@@ -42,7 +42,7 @@ export function WaterCalc({ form }: { form: ReturnType<typeof useWaterForm> }) {
             <Line
               key={`${name}${i}`}
               small
-              label={`${name} — ${t("tier")} ${i + 1} : ${ltr(`${formatAmount(q, Number.isInteger(q) ? 0 : 2)} m³ × ${formatAmount(price(i))} DA`)}`}
+              label={`${name} — ${t("tier")} ${i + 1} : ${ltr(`${formatAmount(q, Number.isInteger(q) ? 0 : 2)} m³ × ${formatAmount(price(i))} ${t("da")}`)}`}
               value={da(amounts[i])}
             />,
           ]
@@ -69,9 +69,9 @@ export function WaterCalc({ form }: { form: ReturnType<typeof useWaterForm> }) {
             <T center className="text-[11px] font-bold uppercase text-muted-foreground" style={{ letterSpacing: 1.6 }}>
               {t("total")}
             </T>
-            <View className="flex-row items-baseline gap-inline" style={{ direction: "ltr" }}>
+            <View className="items-baseline gap-inline" style={{ direction: "ltr", flexDirection: rtl ? "row-reverse" : "row" }}>
               <CountUp value={bill.total} format={(v) => formatAmount(v)} className="text-[28px] font-extrabold text-foreground" style={{ lineHeight: 34 }} />
-              <T className="text-[13px] font-semibold text-muted-foreground">DA</T>
+              <T className="text-[13px] font-semibold text-muted-foreground">{t("da")}</T>
             </View>
             <T center className="text-[13px] font-semibold text-muted-foreground">
               {label}

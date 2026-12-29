@@ -35,7 +35,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from "react-native-svg";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { formatAmount } from "@/lib/app/billing";
 import { useI18n } from "@/lib/app/i18n";
+import { RollingNumber } from "@/components/ui/RollingNumber";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { keyboardScrollProps, useReduceMotion } from "@/lib/motion";
@@ -735,6 +737,30 @@ export function Gauge({ elec, gas, water, amount, label, children, size = 240 }:
       >
         {children}
       </View>
+    </View>
+  );
+}
+
+/** A large amount with its currency: « 3 000,92 DA » in French, the « دج » before the figure's left side in Arabic, as Arabic reads it. */
+export function BigAmount({ value }: { value: number }) {
+  const c = useThemeColors();
+  const { t, rtl } = useI18n();
+  const number = (unit?: string) => (
+    <RollingNumber
+      value={value}
+      format={(v) => formatAmount(v)}
+      size={40}
+      weight="heavy"
+      unit={unit}
+      color={c.foreground}
+      accessibilityLabel={`${formatAmount(value)} ${t("da")}`}
+    />
+  );
+  if (!rtl) return <View style={{ flexDirection: "row", direction: "ltr" }}>{number(t("da"))}</View>;
+  return (
+    <View style={{ flexDirection: "row", direction: "ltr", alignItems: "baseline", justifyContent: "flex-end", gap: 4 }}>
+      <RNText className="text-[18px] font-medium text-muted-foreground">{t("da")}</RNText>
+      {number()}
     </View>
   );
 }

@@ -90,6 +90,7 @@ function TrendLine({ pts, color, area, fill, draw, pop }: { pts: Point[]; color:
 
 /** The bills as a curve, oldest first: electricity and gas each against its own highest value, or the amounts in orange. */
 function Trend({ bills, view, service }: { bills: SavedBill[]; view: View_; service: Service }) {
+  const { t } = useI18n();
   const c = useThemeColors();
   const [width, setWidth] = useState(0);
   const n = bills.length;
@@ -143,7 +144,7 @@ function Trend({ bills, view, service }: { bills: SavedBill[]; view: View_; serv
       className="gap-inline"
       style={{ direction: "ltr" }}
       accessible
-      accessibilityLabel={bills.map((b) => (water ? `${b.label}: ${b.m3 ?? 0} m³, ${formatAmount(b.amount)} DA` : `${b.label}: ${b.kwh} kWh, ${b.th} Th, ${formatAmount(b.amount)} DA`)).join(". ")}
+      accessibilityLabel={bills.map((b) => (water ? `${b.label}: ${b.m3 ?? 0} m³, ${formatAmount(b.amount)} ${t("da")}` : `${b.label}: ${b.kwh} kWh, ${b.th} Th, ${formatAmount(b.amount)} ${t("da")}`)).join(". ")}
     >
       <View style={{ height: CHART_HEIGHT }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         <Animated.View style={slide}>
@@ -168,7 +169,7 @@ function Trend({ bills, view, service }: { bills: SavedBill[]; view: View_; serv
           <View style={{ position: "absolute", right: 0, top: last.y - 26 }}>
             <Animated.View style={tag}>
               <Text className={water ? "text-[12px] font-bold text-water" : "text-[12px] font-bold text-gas"} style={{ fontVariant: ["tabular-nums"] }}>
-                {formatAmount(bills[n - 1].amount, 0)} DA
+                {ltr(formatAmount(bills[n - 1].amount, 0))} {t("da")}
               </Text>
             </Animated.View>
           </View>
@@ -347,7 +348,7 @@ export default function HistoryScreen() {
               )}
             </View>
             <Text className="text-[17px] font-extrabold text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-              {formatAmount(item.amount)} DA
+              {ltr(formatAmount(item.amount))} {t("da")}
             </Text>
             <Press label={`${t("delete")} ${item.label}`} onPress={() => remove(item)} className="h-[44px] w-[44px]">
               <SymbolView {...symbolProps("trash")} size={18} tintColor={c.mutedForeground} />

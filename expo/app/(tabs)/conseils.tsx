@@ -125,7 +125,7 @@ export default function AdviceScreen() {
         {found.peaks.map((peak) => (
           <ServiceRow key={peak.kind} service={peak.driver} title={t(peak.kind === "water" ? "advicePeakWater" : "advicePeakEnergy")}>
             <T className="text-[17px] font-extrabold">
-              {peak.label} · {num(peak.amount, 2)} DA
+              {peak.label} · {num(peak.amount, 2)} {t("da")}
             </T>
             {peak.percentAbove >= 1 ? (
               <T className="text-[13px] text-muted-foreground">
@@ -167,7 +167,7 @@ export default function AdviceScreen() {
               : `${num(next.kwh)} ${t("kwh")} · ${num(next.th)} ${t("th")}`;
           return (
             <ServiceRow key={next.kind} service={next.kind === "water" ? "water" : "elec"} title={t(next.kind === "water" ? "adviceNextWater" : "adviceNextEnergy", { l: next.label })}>
-              <T className="text-[17px] font-extrabold">≈ {num(next.amount)} DA</T>
+              <T className="text-[17px] font-extrabold">≈ {num(next.amount)} {t("da")}</T>
               <T className="text-[13px] text-muted-foreground">
                 {next.basis === "season" ? t("adviceNextSeason", { q: `T${next.quarter}`, d: detail }) : t("adviceNextAverage", { d: detail })}
               </T>

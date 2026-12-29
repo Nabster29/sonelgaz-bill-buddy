@@ -3,10 +3,9 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { Card, Field, Press, QuietButton, Screen, Segmented, T, TopBar } from "@/components/app/ui";
+import { BigAmount, Card, Field, Press, QuietButton, Screen, Segmented, T, TopBar } from "@/components/app/ui";
 import { Toggle } from "@/components/native";
 import { useToast } from "@/components/ui/Toast";
-import { RollingNumber } from "@/components/ui/RollingNumber";
 import { applianceCost, applianceTier, ELEC_TIERS, formatAmount, ltr, parseNumber } from "@/lib/app/billing";
 import { useI18n, type StringKey } from "@/lib/app/i18n";
 import { ownAiProblem, useOwnAi } from "@/lib/app/own-ai";
@@ -80,9 +79,7 @@ export default function AppliancesScreen() {
       <Animated.View entering={enter(0)}>
         <Card>
           <T className="text-[13px] text-muted-foreground">{t("costTitle")}</T>
-          <View className="flex-row" style={{ direction: "ltr" }}>
-            <RollingNumber value={cost.month.cost} format={(v) => formatAmount(v)} size={40} weight="heavy" unit="DA" color={c.foreground} />
-          </View>
+          <BigAmount value={cost.month.cost} />
           <View className="mt-item">
             {rows.map((row) => (
               <View key={row.label} className="min-h-[36px] flex-row items-center gap-stack">
@@ -91,7 +88,7 @@ export default function AppliancesScreen() {
                   {formatAmount(row.value.kwh, 2)} {t("kwh")}
                 </Text>
                 <Text className="text-[15px] font-semibold text-foreground" style={{ width: 112, textAlign: "right", fontVariant: ["tabular-nums"] }}>
-                  {formatAmount(row.value.cost)} DA
+                  {ltr(formatAmount(row.value.cost))} {t("da")}
                 </Text>
               </View>
             ))}

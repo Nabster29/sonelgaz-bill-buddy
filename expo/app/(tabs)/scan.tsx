@@ -4,8 +4,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { ServiceSwitch } from "@/components/app/ServiceSwitch";
-import { Card, IconTile, Line, PrimaryButton, QuietButton, Screen, T, TopBar, Well } from "@/components/app/ui";
-import { RollingNumber } from "@/components/ui/RollingNumber";
+import { BigAmount, Card, IconTile, Line, PrimaryButton, QuietButton, Screen, T, TopBar, Well } from "@/components/app/ui";
 import { useToast } from "@/components/ui/Toast";
 import { computeBill, computeWaterBill, FIXED_DUTY, formatAmount, HOUSING_TAX, ltr } from "@/lib/app/billing";
 import { useI18n } from "@/lib/app/i18n";
@@ -142,9 +141,7 @@ export default function ScanScreen() {
           {computed !== null ? (
             <Card>
               <T className="text-[13px] text-muted-foreground">{t("recomputed")}</T>
-              <View className="flex-row" style={{ direction: "ltr" }}>
-                <RollingNumber value={computed} format={(v) => formatAmount(v)} size={40} weight="heavy" unit="DA" color={c.foreground} />
-              </View>
+              <BigAmount value={computed} />
               <View className="mt-item">
                 {reading ? (
                   <>
@@ -153,8 +150,8 @@ export default function ScanScreen() {
                   </>
                 ) : null}
                 {waterReading ? <Line dot={c.waterBright} label={t("water")} value={`${formatAmount(waterReading.m3 ?? 0, Number.isInteger(waterReading.m3) ? 0 : 2)} m³`} /> : null}
-                <Line label={t("printedTotal")} value={printed === null ? "—" : `${formatAmount(printed)} DA`} />
-                {gap !== null ? <Line strong label={t("gap")} value={`${gap > 0 ? "+" : ""}${formatAmount(gap)} DA`} /> : null}
+                <Line label={t("printedTotal")} value={printed === null ? "—" : `${ltr(formatAmount(printed))} ${t("da")}`} />
+                {gap !== null ? <Line strong label={t("gap")} value={`${gap > 0 ? "+" : ""}${ltr(formatAmount(gap))} ${t("da")}`} /> : null}
               </View>
               <Well className="mt-item min-h-[44px] flex-row items-center gap-stack px-3 py-2">
                 <SymbolView
