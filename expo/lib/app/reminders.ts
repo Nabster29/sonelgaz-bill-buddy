@@ -1,0 +1,40 @@
+// The meter-reading reminder's dates: pure, no React Native imports, covered by reminders.test.ts.
+// The reminder lives on this device only: no account, no backend.
+
+/** How often the reminder comes back, in months. */
+export type ReminderMonths = 1 | 2 | 3;
+export const REMINDER_DEFAULT_MONTHS: ReminderMonths = 2;
+/** The reminder arrives at this hour of the day, local time. */
+export const REMINDER_HOUR = 10;
+
+export type Reminder = { on: boolean; months: ReminderMonths; /** When the next reminder is due, in ms. */ nextAt: number };
+
+/** `months` later, at the reminder hour; a day the month lacks (the 31st) falls on its last day. */
+export function addMonths(from: number, months: number): number {
+  const start = new Date(from);
+  const day = start.getDate();
+  const d = new Date(start.getFullYear(), start.getMonth() + months, 1, REMINDER_HOUR, 0, 0, 0);
+  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(day, last));
+  return d.getTime();
+}
+
+/** A reminder switched on (or its frequency changed) at `now` first comes `months` later. */
+export const firstDue = (now: number, months: ReminderMonths) => addMonths(now, months);
+
+export const isDue = (reminder: Reminder | undefined, now: number) => !!reminder?.on && now >= reminder.nextAt;
+
+/** The first date after `now` on the reminder's rhythm: where a due reminder moves once it has been shown. */
+export function nextAfter(nextAt: number, months: ReminderMonths, now: number): number {
+  let at = nextAt;
+  // Bounded: a phone left off for years still lands on a future date.
+  for (let i = 0; i < 600 && at <= now; i++) at = addMonths(at, months);
+  return at;
+}
+
+/** The next `count` dates on the rhythm, so the phone can deliver them even when the app stays closed. */
+export function upcoming(nextAt: number, months: ReminderMonths, count: number): number[] {
+  const dates = [nextAt];
+  while (dates.length < count) dates.push(addMonths(dates[dates.length - 1], months));
+  return dates;
+}

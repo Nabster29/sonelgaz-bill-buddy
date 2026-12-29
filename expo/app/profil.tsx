@@ -3,6 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { Account } from "@/components/app/Account";
+import { RemindersSection } from "@/components/app/Reminders";
 import { OwnAiSection } from "@/components/app/OwnAi";
 import { Card, Field, PrimaryButton, QuietButton, Screen, Segmented, T } from "@/components/app/ui";
 import { useToast } from "@/components/ui/Toast";
@@ -97,6 +98,8 @@ export default function ProfileScreen() {
           )}
         </View>
       </Card>
+
+      <RemindersSection />
 
       <OwnAiSection />
 

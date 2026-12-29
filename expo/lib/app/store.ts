@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
+import type { Reminder } from "./reminders";
+
 export type Lang = "fr" | "ar";
 /** Light, dark, or following the phone; kept on this phone only. */
 export type AppearanceChoice = "light" | "dark" | "auto";
@@ -14,6 +16,8 @@ export const isWaterBill = (bill: { m3?: number | null }) => typeof bill.m3 === 
 export type AppState = {
   lang: Lang;
   appearance?: AppearanceChoice;
+  /** The meter-reading reminder: kept on this phone only, never synced. */
+  reminder?: Reminder;
   profile: Profile;
   /** When the profile was last edited on a phone, in ms; 0 while untouched. */
   profileAt: number;

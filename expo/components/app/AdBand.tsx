@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useI18n } from "@/lib/app/i18n";
 import { hairline, space, useThemeColors } from "@/lib/theme";
+import { useToastClearance } from "@/lib/toast-clearance";
 
 /** Height of the advertising band, and the gap kept between it and what sits under or over it. */
 export const AD_HEIGHT = 55;
@@ -43,6 +44,8 @@ export function AdBand() {
 export function PinnedAdBand({ above = 0, backed = false }: { above?: number; backed?: boolean }) {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
+  // Toasts rise above the band instead of covering it.
+  useToastClearance(above + AD_CLEARANCE);
   return (
     <View
       pointerEvents="box-none"

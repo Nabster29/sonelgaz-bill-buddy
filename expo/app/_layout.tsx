@@ -18,6 +18,7 @@ import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 import { PinGate } from "../components/app/PinGate";
+import { ReminderSync } from "../components/app/Reminders";
 import { ThemeVeil } from "../components/app/ThemeVeil";
 import { ThemeToggle } from "../components/app/ui";
 import { useAppState } from "../lib/app/store";
@@ -116,6 +117,7 @@ export default function RootLayout() {
                   </LovableApiGate>
                   </PinGate>
                 </ExpandHost>
+                <ReminderSync />
                 <ToastHost />
                 <ThemeVeil />
               </ThemeProvider>
