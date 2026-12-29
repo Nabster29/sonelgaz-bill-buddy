@@ -1,9 +1,12 @@
 import { router } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { SymbolView } from "expo-symbols";
+import { useEffect, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useReduceMotion } from "@/lib/motion";
 import { useThemeColors } from "@/lib/theme";
 import { useToastClearance } from "@/lib/toast-clearance";
 
@@ -15,6 +18,18 @@ const BAR_GAP = 16;
 /** Bottom space a tab screen's scroll content needs to clear the floating tab bar in Quick view. */
 export function useTabBarClearance(): number {
   return BAR_HEIGHT + BAR_GAP * 2 + useSafeAreaInsets().bottom;
+}
+
+/** The icon of the tab that was just chosen dips, then bounces back to size. */
+function Bounce({ active, children }: { active: boolean; children: ReactNode }) {
+  const reduce = useReduceMotion();
+  const scale = useSharedValue(1);
+  useEffect(() => {
+    if (!active || reduce) return;
+    scale.value = withSequence(withTiming(0.7, { duration: 90 }), withSpring(1, { dampingRatio: 0.45, duration: 520 }));
+  }, [active, reduce, scale]);
+  const bounce = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return <Animated.View style={bounce}>{children}</Animated.View>;
 }
 
 /**
@@ -157,7 +172,7 @@ export function FloatingTabBar({
                         }
                       />
                     ) : null}
-                    {options.tabBarIcon?.({ focused, color: tint, size: 22 })}
+                    <Bounce active={focused}>{options.tabBarIcon?.({ focused, color: tint, size: 22 })}</Bounce>
                     {badge != null ? (
                       <View
                         style={{

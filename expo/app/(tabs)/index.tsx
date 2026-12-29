@@ -2,9 +2,8 @@ import { useState } from "react";
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { Card, Field, Gauge, IconTile, Line, PrimaryButton, Screen, Segmented, T, TierBar, TopBar } from "@/components/app/ui";
+import { Card, CountUp, Field, Gauge, IconTile, Line, PrimaryButton, Screen, Segmented, Stagger, T, TierBar, TopBar } from "@/components/app/ui";
 import { Toggle } from "@/components/native";
-import { RollingNumber } from "@/components/ui/RollingNumber";
 import { useToast } from "@/components/ui/Toast";
 import {
   computeBill,
@@ -73,8 +72,9 @@ export default function CalcScreen() {
               <T center className="text-[11px] font-bold uppercase text-muted-foreground" style={{ letterSpacing: 1.6 }}>
                 {t("total")}
               </T>
-              <View className="flex-row" style={{ direction: "ltr" }}>
-                <RollingNumber value={bill.total} format={(v) => formatAmount(v)} size={28} weight="heavy" unit="DA" color={c.foreground} />
+              <View className="flex-row items-baseline gap-inline" style={{ direction: "ltr" }}>
+                <CountUp value={bill.total} format={(v) => formatAmount(v)} className="text-[28px] font-extrabold text-foreground" style={{ lineHeight: 34 }} />
+                <T className="text-[13px] font-semibold text-muted-foreground">DA</T>
               </View>
               <T center className="text-[13px] font-semibold text-muted-foreground">
                 {period.trim() || currentQuarterLabel()}
@@ -176,17 +176,19 @@ export default function CalcScreen() {
 
       <Card>
         <T className="mb-stack text-[17px] font-extrabold">{t("detail")}</T>
-        <Line dot={c.elecBright} label={t("htElec")} value={da(bill.htElec)} />
-        <Line dot={c.gasBright} label={t("htGas")} value={da(bill.htGas)} />
-        <Line label={t("subscription")} value={da(bill.subscription)} />
-        <Line strong label={t("ht")} value={da(bill.ht)} />
-        <Line label={t("vat9")} value={da(bill.vat9)} />
-        <Line label={t("vat19")} value={da(bill.vat19)} />
-        <Line label={t("fixedDuty")} value={da(bill.fixedDuty)} />
-        <Line label={t("housingTax")} value={da(bill.housingTax)} />
-        <Line strong label={t("net")} value={da(bill.net)} />
-        {cash ? <Line label={t("stamp")} value={da(bill.stamp)} /> : null}
-        <Line strong label={t("total")} value={da(bill.total)} />
+        <Stagger>
+          <Line dot={c.elecBright} label={t("htElec")} value={da(bill.htElec)} />
+          <Line dot={c.gasBright} label={t("htGas")} value={da(bill.htGas)} />
+          <Line label={t("subscription")} value={da(bill.subscription)} />
+          <Line strong label={t("ht")} value={da(bill.ht)} />
+          <Line label={t("vat9")} value={da(bill.vat9)} />
+          <Line label={t("vat19")} value={da(bill.vat19)} />
+          <Line label={t("fixedDuty")} value={da(bill.fixedDuty)} />
+          <Line label={t("housingTax")} value={da(bill.housingTax)} />
+          <Line strong label={t("net")} value={da(bill.net)} />
+          {cash ? <Line label={t("stamp")} value={da(bill.stamp)} /> : null}
+          <Line strong label={t("total")} value={da(bill.total)} />
+        </Stagger>
       </Card>
 
       <View className="gap-item">

@@ -8,7 +8,7 @@ import { accent, tabs } from "@/lib/app/tabs";
 export default function TabsLayout() {
   const { t } = useI18n();
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: accent }} tabBar={(props) => <FloatingTabBar {...props} />}>
+    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: accent, animation: "shift" }} tabBar={(props) => <FloatingTabBar {...props} />}>
       {tabs.map((tab) => (
         <Tabs.Screen
           key={tab.name}
