@@ -3,9 +3,8 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { colorScheme } from "nativewind";
 import { useLayoutEffect } from "react";
-import { Appearance, Platform } from "react-native";
+import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
@@ -19,14 +18,12 @@ import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 import { PinGate } from "../components/app/PinGate";
+import { ThemeVeil } from "../components/app/ThemeVeil";
+import { useAppState } from "../lib/app/store";
 import { LovableApiGate } from "../components/lovable-api-gate";
 import { useI18n } from "../lib/app/i18n";
 import { useAccountSync } from "../lib/app/sync";
 import { palette } from "../lib/theme";
-
-// This app is light only: pin the phone's own controls (tab bar, switches, date pickers) to light too,
-// so they do not follow a phone set to dark.
-if (Platform.OS !== "web") Appearance.setColorScheme("light");
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -66,7 +63,8 @@ export default function RootLayout() {
   const entranceReady = useEntranceReady();
   const { t } = useI18n();
   useAccountSync();
-  const colors = palette.light;
+  const hydrated = useAppState((s) => s.hydrated);
+  const colors = palette[scheme];
   const subScreen = {
     headerShown: true,
     headerBackButtonDisplayMode: "minimal" as const,
@@ -78,20 +76,14 @@ export default function RootLayout() {
   };
 
   useLayoutEffect(() => {
-    // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
-    if (Platform.OS !== "web") return;
-    // This app is light only.
-    colorScheme.set("light");
-  }, []);
-
-  useLayoutEffect(() => {
     // NativeWind's web store follows the OS while unpinned but only toggles <html>'s `dark` class from set().
     if (Platform.OS !== "web") return;
     document.documentElement.classList.toggle("dark", scheme === "dark");
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  // The saved state also holds the light / dark choice, applied by ThemeVeil before the first screen shows.
+  if (!entranceReady || !hydrated) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -104,7 +96,7 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
-                <StatusBar style="dark" />
+                <StatusBar style={scheme === "dark" ? "light" : "dark"} />
                 <ExpandHost>
                   <PinGate>
                     <LovableApiGate>
@@ -123,6 +115,7 @@ export default function RootLayout() {
                   </PinGate>
                 </ExpandHost>
                 <ToastHost />
+                <ThemeVeil />
               </ThemeProvider>
             </LovableSimulatorGuard>
           </LovablePreviewSafeArea>

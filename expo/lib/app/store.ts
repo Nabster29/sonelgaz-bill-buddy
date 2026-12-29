@@ -2,6 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
 export type Lang = "fr" | "ar";
+/** Light, dark, or following the phone; kept on this phone only. */
+export type AppearanceChoice = "light" | "dark" | "auto";
 export type Profile = { name: string; clientNo: string; phone: string; email: string };
 /** `updatedAt` is when this phone last changed the bill, in ms; bills from before syncing have none. */
 /** A water bill carries `m3` (and no kWh or Th); an electricity and gas bill has no `m3`. */
@@ -11,6 +13,7 @@ export const isWaterBill = (bill: { m3?: number | null }) => typeof bill.m3 === 
 
 export type AppState = {
   lang: Lang;
+  appearance?: AppearanceChoice;
   profile: Profile;
   /** When the profile was last edited on a phone, in ms; 0 while untouched. */
   profileAt: number;

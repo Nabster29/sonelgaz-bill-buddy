@@ -25,6 +25,3 @@ export const tabs: AppTab[] = [
   { name: "historique", title: "tabHistory", sf: { default: "clock", selected: "clock.fill" }, md: "schedule", web: "schedule" },
   { name: "conseils", title: "tabAdvice", sf: { default: "sparkles", selected: "sparkles" }, md: "auto_awesome", web: "auto_awesome" },
 ];
-
-export const accent = "#2563eb";
-export const accentTint = "#d5e2f7";

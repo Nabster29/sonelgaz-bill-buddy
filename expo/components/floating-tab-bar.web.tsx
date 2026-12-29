@@ -194,7 +194,7 @@ export function FloatingTabBar({
                       >
                         <Text
                           style={{
-                            color: "#fff",
+                            color: colors.destructiveForeground,
                             fontSize: 11,
                             fontWeight: "600",
                           }}

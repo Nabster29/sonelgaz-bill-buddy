@@ -2,8 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. The app is light only
-   (soft neumorphic look): a pale grey-blue ground, cards of the same color lifted by a double shadow, navy text, and color used
+/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. Soft neumorphic look, light and dark
+   (light: a pale grey-blue ground, cards of the same color lifted by a double shadow, navy text, and color used
    sparingly: blue for electricity, orange for gas. */
 @layer base {
   :root {
@@ -28,24 +28,24 @@
   }
 
   .dark:root {
-    --background: 234 239 246;
-    --foreground: 27 42 78;
-    --card: 234 239 246;
-    --card-foreground: 27 42 78;
-    --primary: 37 99 235;
-    --primary-foreground: 255 255 255;
-    --secondary: 221 229 240;
-    --secondary-foreground: 27 42 78;
-    --muted: 214 223 235;
-    --muted-foreground: 90 104 133;
-    --destructive: 200 30 30;
-    --destructive-foreground: 255 255 255;
-    --border: 208 217 230;
-    --input: 234 239 246;
-    --elec: 37 99 235;
-    --gas: 180 83 9;
-    --water: 14 116 144;
-    --warn: 180 83 9;
+    --background: 27 31 39;
+    --foreground: 232 234 237;
+    --card: 34 39 48;
+    --card-foreground: 232 234 237;
+    --primary: 96 165 250;
+    --primary-foreground: 15 27 51;
+    --secondary: 39 44 54;
+    --secondary-foreground: 232 234 237;
+    --muted: 43 49 60;
+    --muted-foreground: 167 175 188;
+    --destructive: 248 113 113;
+    --destructive-foreground: 27 31 39;
+    --border: 51 58 71;
+    --input: 34 39 48;
+    --elec: 96 165 250;
+    --gas: 251 191 36;
+    --water: 34 211 238;
+    --warn: 251 191 36;
   }
 }
 

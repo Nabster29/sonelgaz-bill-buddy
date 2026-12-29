@@ -33,16 +33,16 @@ export default function EmergencyScreen() {
             label={`${t(entry.name)} ${entry.number}`}
             onPress={() => call(entry.number)}
             className="min-h-[76px] flex-row items-center gap-item px-4"
-            fill={{ borderRadius: radius.card, backgroundColor: i === 0 ? c.destructive : c.card, boxShadow: c.shadowRaised }}
+            fill={{ borderRadius: radius.card, backgroundColor: i === 0 ? c.alarm : c.card, boxShadow: c.shadowRaised }}
           >
-            <SymbolView {...symbolProps("phone.fill")} size={22} tintColor={i === 0 ? c.destructiveForeground : c.destructive} />
+            <SymbolView {...symbolProps("phone.fill")} size={22} tintColor={i === 0 ? c.alarmForeground : c.destructive} />
             <View className="flex-1">
-              <T className={i === 0 ? "text-[17px] font-bold text-destructive-foreground" : "text-[17px] font-bold"}>{t(entry.name)}</T>
-              <T className={i === 0 ? "text-[13px] text-destructive-foreground" : "text-[13px] text-muted-foreground"}>{t(entry.detail)}</T>
+              <T className="text-[17px] font-bold" style={i === 0 ? { color: c.alarmForeground } : undefined}>{t(entry.name)}</T>
+              <T className={i === 0 ? "text-[13px]" : "text-[13px] text-muted-foreground"} style={i === 0 ? { color: c.alarmForeground } : undefined}>{t(entry.detail)}</T>
             </View>
             <Text
-              className={i === 0 ? "text-[28px] font-bold text-destructive-foreground" : "text-[28px] font-bold text-foreground"}
-              style={{ fontVariant: ["tabular-nums"], lineHeight: 34 }}
+              className="text-[28px] font-bold"
+              style={{ fontVariant: ["tabular-nums"], lineHeight: 34, color: i === 0 ? c.alarmForeground : c.foreground }}
             >
               {entry.number}
             </Text>

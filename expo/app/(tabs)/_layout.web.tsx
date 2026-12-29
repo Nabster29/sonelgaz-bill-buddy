@@ -3,12 +3,14 @@ import { SymbolView } from "expo-symbols";
 
 import { FloatingTabBar } from "@/components/floating-tab-bar";
 import { useI18n } from "@/lib/app/i18n";
-import { accent, tabs } from "@/lib/app/tabs";
+import { tabs } from "@/lib/app/tabs";
+import { useThemeColors } from "@/lib/theme";
 
 export default function TabsLayout() {
   const { t } = useI18n();
+  const c = useThemeColors();
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: accent, animation: "none" }} tabBar={(props) => <FloatingTabBar {...props} />}>
+    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: c.primary, animation: "none" }} tabBar={(props) => <FloatingTabBar {...props} />}>
       {tabs.map((tab) => (
         <Tabs.Screen
           key={tab.name}

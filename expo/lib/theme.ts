@@ -13,7 +13,17 @@ export const hairline = StyleSheet.hairlineWidth;
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 // The look is soft neumorphic: surfaces share the ground's color and are lifted (or pressed in) by a pair of shadows,
 // a light one up-left and a darker one down-right.
-const soft = {
+type Pair = readonly [string, string];
+type Palette = Record<
+  | "background" | "foreground" | "card" | "cardForeground" | "primary" | "primaryForeground" | "secondary" | "secondaryForeground"
+  | "muted" | "mutedForeground" | "destructive" | "destructiveForeground" | "border" | "input" | "elec" | "gas" | "water"
+  | "waterBright" | "warn" | "elecBright" | "gasBright" | "track" | "line" | "edge" | "shadowRaised" | "shadowSmall" | "shadowInset"
+  | "shadowGlow" | "shadowInsetSolid" | "ripple" | "shadowPressed" | "alarm" | "alarmForeground" | "accentTint",
+  string
+> &
+  Record<"gradElec" | "gradGas" | "gradWater" | "gradWaterSoft" | "gradButton", Pair>;
+
+const soft: Palette = {
   background: "#eaeff6",
   foreground: "#1b2a4e",
   card: "#eaeff6",
@@ -53,13 +63,61 @@ const soft = {
   shadowInsetSolid: "inset 0px 3px 8px rgba(15,23,42,0.30)",
   ripple: "rgba(255,255,255,0.5)",
   shadowPressed: "inset 5px 5px 11px #c6cedb, inset -5px -5px 11px #ffffff",
-} as const;
+  alarm: "#c81e1e",
+  alarmForeground: "#ffffff",
+  accentTint: "#d5e2f7",
+};
 
-// The app is light only, so both schemes share one set of values.
-export const palette = { light: soft, dark: soft } as const;
+// Dark neumorphic: a very dark night-blue ground, cards one tone lighter, lifted by a dark shadow (#12151b) and a
+// barely visible light edge (white at 4%); never a bright white shadow, which breaks the relief on dark.
+// Service colors are a step brighter than in light so they stay readable.
+const night: Palette = {
+  background: "#1b1f27",
+  foreground: "#e8eaed",
+  card: "#222730",
+  cardForeground: "#e8eaed",
+  primary: "#60a5fa",
+  primaryForeground: "#0f1b33",
+  secondary: "#272c36",
+  secondaryForeground: "#e8eaed",
+  muted: "#2b313c",
+  mutedForeground: "#a7afbc",
+  destructive: "#f87171",
+  destructiveForeground: "#1b1f27",
+  border: "#333a47",
+  input: "#222730",
+  elec: "#60a5fa",
+  gas: "#fbbf24",
+  water: "#22d3ee",
+  waterBright: "#22d3ee",
+  warn: "#fbbf24",
+  elecBright: "#60a5fa",
+  gasBright: "#fbbf24",
+  track: "#2d333e",
+  line: "rgba(232,234,237,0.09)",
+  edge: "rgba(255,255,255,0.04)",
+  gradElec: ["#93c5fd", "#60a5fa"],
+  gradGas: ["#fcd34d", "#fbbf24"],
+  gradWater: ["#67e8f9", "#22d3ee"],
+  gradWaterSoft: ["#0891b2", "#0e7490"],
+  gradButton: ["#7db8fb", "#60a5fa"],
+  shadowRaised: "-6px -6px 14px rgba(255,255,255,0.04), 6px 6px 14px #12151b",
+  shadowSmall: "-3px -3px 7px rgba(255,255,255,0.04), 3px 3px 7px #12151b",
+  shadowInset: "inset 3px 3px 6px #12151b, inset -3px -3px 6px rgba(255,255,255,0.04)",
+  shadowGlow: "0px 6px 14px rgba(96,165,250,0.20)",
+  shadowInsetSolid: "inset 0px 3px 8px rgba(15,23,42,0.35)",
+  ripple: "rgba(255,255,255,0.4)",
+  shadowPressed: "inset 5px 5px 11px #12151b, inset -5px -5px 11px rgba(255,255,255,0.04)",
+  // The emergency call button keeps a strong red with white text in both modes.
+  alarm: "#dc2626",
+  alarmForeground: "#ffffff",
+  accentTint: "#2b3a55",
+};
+
+export const palette = { light: soft, dark: night } as const;
 
 export type ColorScheme = keyof typeof palette;
-export type ThemeColors = (typeof palette)[ColorScheme];
+export type ThemeColors = Palette;
 
 // NativeWind's store is what `dark:` utilities read, so hook colors and utilities cannot disagree.
 export function useAppColorScheme(): ColorScheme {

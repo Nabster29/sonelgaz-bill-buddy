@@ -8,7 +8,7 @@ import { Card, Field, PrimaryButton, QuietButton, Screen, Segmented, T } from "@
 import { useToast } from "@/components/ui/Toast";
 import { useI18n } from "@/lib/app/i18n";
 import { clearPin, savePin, usePin } from "@/lib/app/pin";
-import { setProfile, setState, useAppState, type Lang, type Profile } from "@/lib/app/store";
+import { setProfile, setState, useAppState, type AppearanceChoice, type Lang, type Profile } from "@/lib/app/store";
 import { useSyncStatus } from "@/lib/app/sync";
 
 export default function ProfileScreen() {
@@ -16,6 +16,7 @@ export default function ProfileScreen() {
   const toast = useToast();
   const router = useRouter();
   const profile = useAppState((s) => s.profile);
+  const appearance = useAppState((s) => s.appearance ?? "auto");
   const { pin } = usePin();
   const [code, setCode] = useState("");
   const edit = (key: keyof Profile) => (text: string) => setProfile({ ...profile, [key]: text });
@@ -40,6 +41,19 @@ export default function ProfileScreen() {
           ]}
           value={lang}
           onChange={(value) => setState({ lang: value })}
+        />
+      </View>
+
+      <View className="gap-stack">
+        <T className="text-[13px] text-muted-foreground">{t("appearance")}</T>
+        <Segmented<AppearanceChoice>
+          options={[
+            { label: t("appearanceLight"), value: "light" },
+            { label: t("appearanceDark"), value: "dark" },
+            { label: t("appearanceAuto"), value: "auto" },
+          ]}
+          value={appearance}
+          onChange={(value) => setState({ appearance: value })}
         />
       </View>
 
