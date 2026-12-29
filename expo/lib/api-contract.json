@@ -1,5 +1,5 @@
 {
-  "apiVersion": 1,
+  "apiVersion": 2,
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
@@ -229,18 +229,119 @@
           "bills"
         ],
         "additionalProperties": false
-      }
+      },
+      "previous": [
+        {
+          "until": 1,
+          "output": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "properties": {
+              "profile": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "clientNo": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "clientNo",
+                  "phone",
+                  "email",
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              },
+              "bills": {
+                "maxItems": 1000,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "kwh": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100000000
+                    },
+                    "th": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100000000
+                    },
+                    "amount": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100000000
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "kwh",
+                    "th",
+                    "amount",
+                    "deleted",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "profile",
+              "bills"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
     }
   ],
   "sources": {
-    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "expo/lib/lovable-api-version.ts": "sha256:77336aad6d03bec9b846802252d2fa30a02f413a094d94989393229759074c99",
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/sync.ts": "sha256:c9bdca8a02dd8137b9cd26c6e5f5d4a75da8f9d3b5728a96dcad338b0cc45eac",
+    "src/lib/api-schemas/sync.ts": "sha256:62631adc33e3725619ea5ae52afa44b389d8df6ad95c45f1f5e130600e8a449f",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/account.ts": "sha256:a7b58f616bb0c18889dfa4ca906de574509fa5386df0b8e31e241bd3a413c79b",
-    "src/routes/api/public/sync.ts": "sha256:fdd94a5281b87926cb8c9e436ff6d958f1a083952a6c8031e9ca06d06d135bab",
-    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+    "src/routes/api/public/sync.ts": "sha256:b9b6febe66672c7c98af1dca6ca5517d1b756eabf24f9aebfa7ad63a977c66a9",
+    "src/routes/api/public/version.ts": "sha256:7f68c7e3cb94332bcf8852365d942a4a6803cae83b28a9908854851465ae47b1"
   }
 }

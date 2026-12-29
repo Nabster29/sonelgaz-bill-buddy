@@ -29,3 +29,18 @@ export const SyncData = z.object({
   profile: SyncProfile,
   bills: z.array(SyncBill).max(1000),
 });
+
+// Version 1, from before water bills: a bill has no m³, so a build made for it would list a water bill as an
+// electricity and gas bill of 0 kWh. Such a build gets every other bill and every deletion trace, and no live water bill.
+const SyncBillV1 = SyncBill.omit({ m3: true });
+export const SyncDataV1 = z.object({
+  profile: SyncProfile,
+  bills: z.array(SyncBillV1).max(1000),
+});
+
+export function syncDataV1Down(data: z.output<typeof SyncData>): z.input<typeof SyncDataV1> {
+  return {
+    profile: data.profile,
+    bills: data.bills.filter((bill) => bill.deleted || bill.m3 === undefined).map(({ m3: _m3, ...bill }) => bill),
+  };
+}

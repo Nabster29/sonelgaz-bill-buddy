@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { apiHandlers, apiPost } from "@/lib/api-route";
-import { SyncData } from "@/lib/api-schemas/sync";
+import { SyncData, SyncDataV1, syncDataV1Down } from "@/lib/api-schemas/sync";
 
 const PAGE = 500;
 
@@ -53,7 +53,10 @@ export const Route = createFileRoute("/api/public/sync")({
             }
           };
 
-          const known = new Map((await readBills()).map((row) => [row.id, Date.parse(row.updated_at)]));
+          const held = await readBills();
+          const known = new Map(held.map((row) => [row.id, Date.parse(row.updated_at)]));
+          // A bill sent without its m³ (a build from before water bills) keeps the m³ the account holds.
+          const heldM3 = new Map(held.map((row) => [row.id, row.m3]));
           const newer = input.bills
             .map((bill) => ({ ...bill, updatedAt: stamp(bill.updatedAt) }))
             .filter((bill) => {
@@ -69,7 +72,7 @@ export const Route = createFileRoute("/api/public/sync")({
                 kwh: bill.kwh,
                 th: bill.th,
                 amount: bill.amount,
-                m3: bill.m3 ?? null,
+                m3: bill.m3 ?? heldM3.get(bill.id) ?? null,
                 deleted: bill.deleted,
                 updated_at: bill.updatedAt,
               })),
@@ -105,7 +108,7 @@ export const Route = createFileRoute("/api/public/sync")({
             })),
           };
         },
-      }),
+      }).withPrevious({ until: 1, output: SyncDataV1, down: syncDataV1Down }),
     ),
   },
 });

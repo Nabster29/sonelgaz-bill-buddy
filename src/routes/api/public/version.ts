@@ -2,7 +2,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 // A whole number, bumped together with API_VERSION in <app>/lib/lovable-api-version.ts on an incompatible route change.
-const API_VERSION = "1";
+const API_VERSION = "2";
 
 // The minimum app versions from src/lib/lovable-api-floor.json, in the format the skill's section 2 defines: "*"
 // for every platform, "ios" and "android" for one. Vite resolves the glob at build time, so a project without
