@@ -9,7 +9,7 @@ import { ltr } from "@/lib/app/billing";
 import { forgetSyncedAccount, syncNow, useSyncStatus } from "@/lib/app/sync";
 import { signIn, signOut, signUp, useSession } from "@/lib/supabase-auth";
 
-import { Field, Glass, PrimaryButton, QuietButton, T } from "./ui";
+import { Field, Card, PrimaryButton, QuietButton, T } from "./ui";
 
 /** The optional online account: sign in or create one, sign out, or delete it for good. */
 export function Account() {
@@ -57,10 +57,10 @@ export function Account() {
   };
 
   return (
-    <Glass>
+    <Card>
       <View className="gap-item" testID="account">
         <View>
-          <T className="text-[17px] font-semibold">{t("account")}</T>
+          <T className="text-[17px] font-extrabold">{t("account")}</T>
           <T className="text-[13px] text-muted-foreground">{t("accountDetail")}</T>
         </View>
         {loading ? (
@@ -69,7 +69,7 @@ export function Account() {
           <>
             <T>{t("signedInAs", { e: ltr(session.user.email ?? "") })}</T>
             <View className="gap-stack" testID="sync">
-              <T className={sync === "failed" ? "text-[13px] text-elec" : "text-[13px] text-muted-foreground"}>
+              <T className={sync === "failed" ? "text-[13px] font-semibold text-warn" : "text-[13px] text-muted-foreground"}>
                 {t(sync === "failed" ? "syncFailed" : sync === "ok" ? "syncOk" : "syncing")}
               </T>
               {sync === "ok" || sync === "failed" ? (
@@ -99,7 +99,7 @@ export function Account() {
           <>
             <Field label={t("email")} value={email} onChangeText={setEmail} keyboard="email-address" />
             <Field label={t("password")} value={password} onChangeText={setPassword} keyboard="default" secure />
-            {note ? <T className="text-[13px] text-elec">{note}</T> : null}
+            {note ? <T className="text-[13px] font-semibold text-warn">{note}</T> : null}
             <PrimaryButton label={t("signIn")} onPress={() => void submit("in")} disabled={busy || !email.includes("@")} />
             <View className="flex-row">
               <QuietButton label={t("signUp")} onPress={() => (busy || !email.includes("@") ? undefined : void submit("up"))} />
@@ -107,6 +107,6 @@ export function Account() {
           </>
         )}
       </View>
-    </Glass>
+    </Card>
   );
 }

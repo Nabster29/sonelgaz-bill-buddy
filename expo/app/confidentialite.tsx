@@ -16,7 +16,7 @@ export default function PrivacyScreen() {
     <Screen tab={false}>
       {SECTIONS.map((section) => (
         <View key={section.title} className="gap-stack">
-          <T className="text-[17px] font-semibold">{t(section.title)}</T>
+          <T className="text-[17px] font-extrabold">{t(section.title)}</T>
           <T className="text-[15px] leading-[22px] text-muted-foreground">{t(section.body)}</T>
         </View>
       ))}

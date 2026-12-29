@@ -11,32 +11,47 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 export const hairline = StyleSheet.hairlineWidth;
 
 // Hex mirror of the RGB channels in global.css — change a token in both places.
-const dark = {
-    background: "#06171a",
-    foreground: "#eaf7f4",
-    card: "#0e2a2c",
-    cardForeground: "#eaf7f4",
-    primary: "#2dd4a8",
-    primaryForeground: "#04201c",
-    secondary: "#12343a",
-    secondaryForeground: "#eaf7f4",
-    muted: "#12343a",
-    mutedForeground: "#9dbfb9",
-    destructive: "#ff6b5e",
-    destructiveForeground: "#1a0503",
-    border: "#1f4447",
-    input: "#0f2f33",
-    elec: "#ffd23f",
-    gas: "#5ab8ff",
-    glass: "rgba(255,255,255,0.07)",
-    glassStrong: "rgba(255,255,255,0.11)",
-    glassBorder: "rgba(255,255,255,0.16)",
-    groundTop: "#0a2b2c",
-    groundBottom: "#041114",
-  } as const;
+// The look is soft neumorphic: surfaces share the ground's color and are lifted (or pressed in) by a pair of shadows,
+// a light one up-left and a darker one down-right.
+const soft = {
+  background: "#e8eef6",
+  foreground: "#1e293b",
+  card: "#e8eef6",
+  cardForeground: "#1e293b",
+  primary: "#0f766e",
+  primaryForeground: "#ffffff",
+  secondary: "#dde5f0",
+  secondaryForeground: "#1e293b",
+  muted: "#d6dfeb",
+  mutedForeground: "#56657b",
+  destructive: "#c81e1e",
+  destructiveForeground: "#ffffff",
+  border: "#d0d9e6",
+  input: "#e8eef6",
+  // Text-grade blue (electricity), teal (gas) and amber (warnings); the brighter brand values fill shapes.
+  elec: "#1d4ed8",
+  gas: "#0f766e",
+  warn: "#b45309",
+  elecBright: "#3b82f6",
+  gasBright: "#14b8a6",
+  warnFill: "rgba(245,158,11,0.16)",
+  track: "#d6dfeb",
+  line: "rgba(30,41,59,0.10)",
+  edge: "rgba(255,255,255,0.7)",
+  onGradient: "#ffffff",
+  gradBrand: ["#3b82f6", "#14b8a6", "#22c55e"],
+  gradElec: ["#60a5fa", "#3b82f6"],
+  gradGas: ["#14b8a6", "#22c55e"],
+  // Slightly deeper than the brand values, so a white label stays readable on it.
+  gradButton: ["#2563eb", "#0d9488"],
+  shadowRaised: "-6px -6px 14px rgba(255,255,255,0.9), 6px 6px 14px rgba(163,177,198,0.6)",
+  shadowSmall: "-3px -3px 8px rgba(255,255,255,0.9), 3px 3px 8px rgba(163,177,198,0.6)",
+  shadowInset: "inset 3px 3px 6px rgba(163,177,198,0.6), inset -3px -3px 6px rgba(255,255,255,0.9)",
+  shadowGlow: "0px 8px 18px rgba(37,99,235,0.30)",
+} as const;
 
-// The app is dark only, so both schemes share one set of values.
-export const palette = { light: dark, dark } as const;
+// The app is light only, so both schemes share one set of values.
+export const palette = { light: soft, dark: soft } as const;
 
 export type ColorScheme = keyof typeof palette;
 export type ThemeColors = (typeof palette)[ColorScheme];

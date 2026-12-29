@@ -89,13 +89,13 @@ const head = `
     <meta property="og:description" content="${description}" />
     <meta property="og:type" content="website" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#06171a" />
+    <meta name="theme-color" content="#e8eef6" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Facture DZ" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <style>
-      html, body { background: #06171a; }
+      html, body { background: #e8eef6; }
       /* On a wide screen the app keeps a phone's width, centred. */
       @media (min-width: 600px) { #root { max-width: 520px; margin: 0 auto; } }
     </style>

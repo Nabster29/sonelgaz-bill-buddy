@@ -3,8 +3,7 @@ import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { Glass, Line, PrimaryButton, QuietButton, Screen, T, TopBar } from "@/components/app/ui";
-import { SegmentedControl } from "@/components/native";
+import { Card, IconTile, Line, PrimaryButton, QuietButton, Screen, Segmented, T, TopBar, Well } from "@/components/app/ui";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import { useToast } from "@/components/ui/Toast";
 import { scanInvoice, type ScanInvoiceOutput } from "@/lib/api.gen";
@@ -78,10 +77,10 @@ export default function ScanScreen() {
       <TopBar title={t("tabScan")} />
 
       {!loading && !session ? (
-        <Glass strong>
+        <Card>
           <View className="items-center gap-item py-stack">
-            <SymbolView {...symbolProps("lock.fill")} size={32} tintColor={c.primary} />
-            <T center className="text-[17px] font-semibold">
+            <IconTile icon="lock.fill" size={56} />
+            <T center className="text-[17px] font-extrabold">
               {t("signInNeeded")}
             </T>
             <T center className="text-muted-foreground">
@@ -91,57 +90,54 @@ export default function ScanScreen() {
               <PrimaryButton label={t("signIn")} onPress={() => router.push("/profil")} />
             </View>
           </View>
-        </Glass>
+        </Card>
       ) : (
         <>
           <T className="text-muted-foreground">{t("scanIntro")}</T>
 
           {status.kind === "reading" ? (
-            <Glass strong>
+            <Card>
               <View className="gap-item">
                 <T className="text-[13px] text-muted-foreground">{t("reading")}</T>
                 <View className="h-[44px] w-[220px] rounded-control bg-muted" />
                 <View className="h-[16px] rounded-control bg-muted" />
                 <View className="h-[16px] w-[180px] rounded-control bg-muted" />
               </View>
-            </Glass>
+            </Card>
           ) : null}
 
           {status.kind === "failed" ? (
-            <Glass>
+            <Card>
               <View className="flex-row items-center gap-item">
-                <SymbolView {...symbolProps("exclamationmark.triangle.fill")} size={20} tintColor={c.elec} />
+                <SymbolView {...symbolProps("exclamationmark.triangle.fill")} size={20} tintColor={c.warn} />
                 <T className="flex-1">{status.message}</T>
               </View>
-            </Glass>
+            </Card>
           ) : null}
 
           {reading && bill ? (
-            <Glass strong>
+            <Card>
               <T className="text-[13px] text-muted-foreground">{t("recomputed")}</T>
               <View className="flex-row" style={{ direction: "ltr" }}>
-                <RollingNumber value={bill.total} format={(v) => formatAmount(v)} size={44} unit="DA" color={c.primary} />
+                <RollingNumber value={bill.total} format={(v) => formatAmount(v)} size={40} weight="heavy" unit="DA" color={c.elec} />
               </View>
               <View className="mt-item">
-                <Line dot={c.elec} label={t("electricity")} value={reading.kwh === null ? "—" : `${formatAmount(reading.kwh, 0)} kWh`} />
-                <Line dot={c.gas} label={t("gas")} value={reading.th === null ? "—" : `${formatAmount(reading.th, 0)} Th`} />
+                <Line dot={c.elecBright} label={t("electricity")} value={reading.kwh === null ? "—" : `${formatAmount(reading.kwh, 0)} kWh`} />
+                <Line dot={c.gasBright} label={t("gas")} value={reading.th === null ? "—" : `${formatAmount(reading.th, 0)} Th`} />
                 <Line label={t("printedTotal")} value={reading.printedTotal === null ? "—" : `${formatAmount(reading.printedTotal)} DA`} />
                 {gap !== null ? <Line strong label={t("gap")} value={`${gap > 0 ? "+" : ""}${formatAmount(gap)} DA`} /> : null}
               </View>
-              <View
-                className="mt-item min-h-[44px] flex-row items-center gap-stack rounded-control px-3 py-2"
-                style={{ backgroundColor: off ? "rgba(255,210,63,0.14)" : c.glass }}
-              >
+              <Well className="mt-item min-h-[44px] flex-row items-center gap-stack px-3 py-2" style={off ? { backgroundColor: c.warnFill } : undefined}>
                 <SymbolView
                   {...symbolProps(off ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")}
                   size={18}
-                  tintColor={off ? c.elec : c.primary}
+                  tintColor={off ? c.warn : c.primary}
                 />
                 <T className="flex-1 text-[13px]">
                   {gap === null ? t("noPrinted") : off ? t("gapAlert", { n: ltr(formatAmount(Math.abs(gap))) }) : t("gapOk")}
                 </T>
-              </View>
-            </Glass>
+              </Well>
+            </Card>
           ) : null}
 
           <View className="gap-item">
@@ -157,7 +153,7 @@ export default function ScanScreen() {
 
           <View className="gap-stack">
             <T className="text-[13px] text-muted-foreground">{t("aiModel")}</T>
-            <SegmentedControl<Provider>
+            <Segmented<Provider>
               options={[
                 { label: "Gemini", value: "gemini" },
                 { label: "OpenAI", value: "openai" },

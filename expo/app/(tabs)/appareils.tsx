@@ -3,8 +3,7 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { Field, Glass, Press, QuietButton, Screen, T, TopBar } from "@/components/app/ui";
-import { SegmentedControl } from "@/components/native";
+import { Card, Field, Press, QuietButton, Screen, Segmented, T, TopBar } from "@/components/app/ui";
 import { useToast } from "@/components/ui/Toast";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import { applianceCost, formatAmount, parseNumber } from "@/lib/app/billing";
@@ -77,10 +76,10 @@ export default function AppliancesScreen() {
       <TopBar title={t("tabAppliances")} />
 
       <Animated.View entering={enter(0)}>
-        <Glass strong>
+        <Card>
           <T className="text-[13px] text-muted-foreground">{t("costTitle")}</T>
           <View className="flex-row" style={{ direction: "ltr" }}>
-            <RollingNumber value={cost.month.cost} format={(v) => formatAmount(v)} size={44} unit="DA" color={c.elec} />
+            <RollingNumber value={cost.month.cost} format={(v) => formatAmount(v)} size={40} weight="heavy" unit="DA" color={c.elec} />
           </View>
           <View className="mt-item">
             {rows.map((row) => (
@@ -95,7 +94,7 @@ export default function AppliancesScreen() {
               </View>
             ))}
           </View>
-        </Glass>
+        </Card>
       </Animated.View>
 
       <Animated.View entering={enter(1)}>
@@ -109,7 +108,7 @@ export default function AppliancesScreen() {
         </View>
         <View className="gap-stack">
           <T className="text-[13px] text-muted-foreground">{t("priceTier")}</T>
-          <SegmentedControl
+          <Segmented
             options={[
               { label: `${t("tier")} 1`, value: "0" },
               { label: `${t("tier")} 2`, value: "1" },
@@ -123,8 +122,8 @@ export default function AppliancesScreen() {
       </Animated.View>
 
       <View className="gap-stack">
-        <T className="text-[17px] font-semibold">{t("presets")}</T>
-        <View className="flex-row flex-wrap gap-stack">
+        <T className="text-[17px] font-extrabold">{t("presets")}</T>
+        <View className="flex-row flex-wrap gap-item">
           {PRESETS.map((preset) => {
             const selected = parseNumber(watts) === preset.watts && parseNumber(hours) === preset.hours;
             return (
@@ -135,10 +134,10 @@ export default function AppliancesScreen() {
                   setWatts(String(preset.watts));
                   setHours(String(preset.hours));
                 }}
-                className="rounded-control px-4"
-                fill={{ borderRadius: 12, backgroundColor: selected ? c.primary : c.glassStrong }}
+                className="px-4"
+                fill={{ borderRadius: 22, backgroundColor: c.card, boxShadow: selected ? c.shadowInset : c.shadowSmall }}
               >
-                <Text className={selected ? "text-[15px] font-semibold text-primary-foreground" : "text-[15px] text-foreground"}>
+                <Text className={selected ? "text-[15px] font-bold text-primary" : "text-[15px] font-semibold text-foreground"}>
                   {t(preset.key)} · {preset.watts} W
                 </Text>
               </Press>

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { Field, Glass, Screen, T, TierBar, TopBar } from "@/components/app/ui";
+import { Card, Field, GradientBar, IconTile, Screen, T, TierBar, TopBar, Well } from "@/components/app/ui";
 import { DateField } from "@/components/native";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import {
@@ -34,7 +34,7 @@ const DAY = 86_400_000;
 function Projection({
   title,
   unit,
-  color,
+  kind,
   soFar,
   projected,
   tiers,
@@ -42,7 +42,7 @@ function Projection({
 }: {
   title: string;
   unit: string;
-  color: string;
+  kind: "elec" | "gas";
   soFar: number;
   projected: number;
   tiers: readonly Tier[];
@@ -58,34 +58,32 @@ function Projection({
         ? t("nearTier", { n: ltr(formatAmount(warning.remaining, 0)), u: unit, t: warning.nextTier + 1 })
         : t("calm", { t: tierIndex(projected, tiers) + 1 });
   return (
-    <Glass>
+    <Card>
       <View className="gap-stack">
-        <View className="flex-row items-baseline gap-stack">
-          <T className="flex-1 text-[17px] font-semibold">{title}</T>
+        <View className="flex-row items-center gap-stack">
+          <IconTile icon={kind === "elec" ? "bolt.fill" : "flame.fill"} kind={kind} size={36} />
+          <T className="flex-1 text-[17px] font-extrabold">{title}</T>
           <T className="text-[13px] text-muted-foreground">
             {t("tier")} {tierIndex(projected, tiers) + 1}
           </T>
         </View>
         <View className="flex-row" style={{ direction: "ltr" }}>
-          <RollingNumber value={Math.round(projected)} format={(v) => formatAmount(v, 0)} size={34} unit={unit} color={color} />
+          <RollingNumber value={Math.round(projected)} format={(v) => formatAmount(v, 0)} size={34} weight="heavy" unit={unit} color={kind === "elec" ? c.elec : c.gas} />
         </View>
-        <TierBar parts={splitTiers(projected, tiers)} limits={[tiers[0].upTo, tiers[1].upTo]} color={color} label={title} />
+        <TierBar parts={splitTiers(projected, tiers)} limits={[tiers[0].upTo, tiers[1].upTo]} kind={kind} label={title} />
         <T className="text-[13px] text-muted-foreground">
           {ltr(formatAmount(soFar, 0))} {unit} {t("soFar")}
         </T>
-        <View
-          className="min-h-[44px] flex-row items-center gap-stack rounded-control px-3 py-2"
-          style={{ backgroundColor: alert ? "rgba(255,210,63,0.14)" : c.glass }}
-        >
+        <Well className="min-h-[44px] flex-row items-center gap-stack px-3 py-2" style={alert ? { backgroundColor: c.warnFill } : undefined}>
           <SymbolView
             {...symbolProps(alert ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")}
             size={18}
-            tintColor={alert ? c.elec : c.primary}
+            tintColor={alert ? c.warn : c.primary}
           />
           <T className="flex-1 text-[13px]">{message}</T>
-        </View>
+        </Well>
       </View>
-    </Glass>
+    </Card>
   );
 }
 
@@ -114,43 +112,43 @@ export default function EstimateScreen() {
       <TopBar title={t("tabEstimate")} />
 
       <Animated.View entering={enter(0)}>
-        <Glass strong>
+        <Card>
           <T className="text-[13px] text-muted-foreground">{t("estimated")}</T>
           <View className="flex-row" style={{ direction: "ltr" }}>
-            <RollingNumber value={valid ? bill.total : 0} format={(v) => formatAmount(v)} size={44} unit="DA" color={c.primary} />
+            <RollingNumber value={valid ? bill.total : 0} format={(v) => formatAmount(v)} size={40} weight="heavy" unit="DA" color={c.elec} />
           </View>
           <T className="mt-stack text-[13px] text-muted-foreground">
             {valid ? t("dayOf", { a: Math.max(0, elapsed), b: total }) : t("datesInvalid")}
           </T>
           {valid ? (
-            <View className="mt-stack" style={{ height: 6, borderRadius: 3, backgroundColor: c.glassStrong, overflow: "hidden" }}>
-              <View style={{ width: `${Math.round((Math.max(0, elapsed) / total) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: c.primary }} />
+            <View className="mt-stack">
+              <GradientBar share={Math.max(0, elapsed) / total} />
             </View>
           ) : null}
-        </Glass>
+        </Card>
       </Animated.View>
 
       <Animated.View entering={enter(1)}>
-        <View className="gap-inset">
-        <Projection title={t("electricity")} unit={t("kwh")} color={c.elec} soFar={kwhSoFar} projected={kwh} tiers={ELEC_TIERS} t={t} />
-        <Projection title={t("gas")} unit={t("th")} color={c.gas} soFar={thSoFar} projected={th} tiers={GAS_TIERS} t={t} />
+        <View className="gap-margin">
+        <Projection title={t("electricity")} unit={t("kwh")} kind="elec" soFar={kwhSoFar} projected={kwh} tiers={ELEC_TIERS} t={t} />
+        <Projection title={t("gas")} unit={t("th")} kind="gas" soFar={thSoFar} projected={th} tiers={GAS_TIERS} t={t} />
         </View>
       </Animated.View>
 
-      <Glass>
+      <Card>
         <View className="gap-stack">
           <DateField label={t("periodStart")} value={start} onChange={setStart} />
           <DateField label={t("nextReading")} value={next} onChange={setNext} />
         </View>
-      </Glass>
+      </Card>
 
       <View className="gap-item">
-        <T className="text-[13px] font-semibold text-elec">{t("electricity")}</T>
+        <T className="text-[13px] font-bold text-elec">{t("electricity")}</T>
         <View className="flex-row gap-item">
           <Field style={{ flex: 1 }} label={t("lastIndex")} value={elecLast} onChangeText={setElecLast} />
           <Field style={{ flex: 1 }} label={t("currentIndex")} value={elecNow} onChangeText={setElecNow} />
         </View>
-        <T className="text-[13px] font-semibold text-gas">{t("gas")} (m³)</T>
+        <T className="text-[13px] font-bold text-gas">{t("gas")} (m³)</T>
         <View className="flex-row gap-item">
           <Field style={{ flex: 1 }} label={t("lastIndex")} value={gasLast} onChangeText={setGasLast} />
           <Field style={{ flex: 1 }} label={t("currentIndex")} value={gasNow} onChangeText={setGasNow} />

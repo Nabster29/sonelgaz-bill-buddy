@@ -26,6 +26,7 @@ export default {
         input: semantic("input"),
         elec: semantic("elec"),
         gas: semantic("gas"),
+        warn: semantic("warn"),
       },
       // Spacing steps (Space and rhythm): gap-item, px-margin, mt-group, pt-pause, …; mirrored as `space` in lib/theme.ts.
       spacing: { inline: "4px", stack: "8px", item: "12px", inset: "16px", margin: "20px", group: "32px", pause: "48px", hero: "96px" },

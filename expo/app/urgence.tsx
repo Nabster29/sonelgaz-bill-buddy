@@ -1,12 +1,13 @@
+import { LinearGradient } from "expo-linear-gradient";
 import * as Linking from "expo-linking";
 import { SymbolView } from "expo-symbols";
 import { Text, View } from "react-native";
 
-import { Glass, Press, Screen, T } from "@/components/app/ui";
+import { Card, Press, Screen, T } from "@/components/app/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useI18n, type StringKey } from "@/lib/app/i18n";
 import { symbolProps } from "@/lib/symbols";
-import { useThemeColors } from "@/lib/theme";
+import { radius, useThemeColors } from "@/lib/theme";
 
 const NUMBERS: { number: string; name: StringKey; detail: StringKey }[] = [
   { number: "3303", name: "callSonelgaz", detail: "callSonelgazDetail" },
@@ -32,12 +33,12 @@ export default function EmergencyScreen() {
             key={entry.number}
             label={`${t(entry.name)} ${entry.number}`}
             onPress={() => call(entry.number)}
-            className="min-h-[72px] flex-row items-center gap-item rounded-card px-4"
-            fill={{ borderRadius: 22, backgroundColor: i === 0 ? c.destructive : c.glassStrong }}
+            className="min-h-[76px] flex-row items-center gap-item px-4"
+            fill={{ borderRadius: radius.card, backgroundColor: i === 0 ? c.destructive : c.card, boxShadow: c.shadowRaised }}
           >
             <SymbolView {...symbolProps("phone.fill")} size={22} tintColor={i === 0 ? c.destructiveForeground : c.destructive} />
             <View className="flex-1">
-              <T className={i === 0 ? "text-[17px] font-semibold text-destructive-foreground" : "text-[17px] font-semibold"}>{t(entry.name)}</T>
+              <T className={i === 0 ? "text-[17px] font-bold text-destructive-foreground" : "text-[17px] font-bold"}>{t(entry.name)}</T>
               <T className={i === 0 ? "text-[13px] text-destructive-foreground" : "text-[13px] text-muted-foreground"}>{t(entry.detail)}</T>
             </View>
             <Text
@@ -50,19 +51,19 @@ export default function EmergencyScreen() {
         ))}
       </View>
 
-      <Glass>
+      <Card>
         <View className="gap-item">
-          <T className="text-[17px] font-semibold">{t("gasSmell")}</T>
+          <T className="text-[17px] font-extrabold">{t("gasSmell")}</T>
           {STEPS.map((step, i) => (
             <View key={step} className="flex-row items-center gap-item">
-              <View className="h-[28px] w-[28px] items-center justify-center rounded-full bg-gas/20">
-                <Text className="text-[13px] font-bold text-gas">{i + 1}</Text>
-              </View>
+              <LinearGradient colors={c.gradGas} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 30, height: 30, borderRadius: 10, alignItems: "center", justifyContent: "center" }}>
+                <Text className="text-[13px] font-extrabold text-primary-foreground">{i + 1}</Text>
+              </LinearGradient>
               <T className="flex-1">{t(step)}</T>
             </View>
           ))}
         </View>
-      </Glass>
+      </Card>
     </Screen>
   );
 }

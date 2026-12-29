@@ -3,8 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { Account } from "@/components/app/Account";
-import { Field, Glass, PrimaryButton, QuietButton, Screen, T } from "@/components/app/ui";
-import { SegmentedControl } from "@/components/native";
+import { Card, Field, PrimaryButton, QuietButton, Screen, Segmented, T } from "@/components/app/ui";
 import { useToast } from "@/components/ui/Toast";
 import { useI18n } from "@/lib/app/i18n";
 import { clearPin, savePin, usePin } from "@/lib/app/pin";
@@ -33,7 +32,7 @@ export default function ProfileScreen() {
 
       <View className="gap-stack">
         <T className="text-[13px] text-muted-foreground">{t("language")}</T>
-        <SegmentedControl<Lang>
+        <Segmented<Lang>
           options={[
             { label: "Français", value: "fr" },
             { label: "العربية", value: "ar" },
@@ -43,10 +42,10 @@ export default function ProfileScreen() {
         />
       </View>
 
-      <Glass>
+      <Card>
         <View className="gap-item">
           <View>
-            <T className="text-[17px] font-semibold">{t("pinTitle")}</T>
+            <T className="text-[17px] font-extrabold">{t("pinTitle")}</T>
             <T className="text-[13px] text-muted-foreground">{t("pinDetail")}</T>
           </View>
           {pin ? (
@@ -82,7 +81,7 @@ export default function ProfileScreen() {
             </>
           )}
         </View>
-      </Glass>
+      </Card>
 
       <Account />
 

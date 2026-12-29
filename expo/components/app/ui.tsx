@@ -1,4 +1,3 @@
-import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
@@ -18,7 +17,7 @@ import {
 } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from "react-native-svg";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { useI18n } from "@/lib/app/i18n";
@@ -29,33 +28,12 @@ import { symbolProps } from "@/lib/symbols";
 import { radius, space, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-/** The deep teal ground with two soft glows, yellow for electricity and blue for gas, that the glass picks up. */
+type Icon = Parameters<typeof symbolProps>[0];
+
+/** The pale grey-blue ground every soft surface is cut from. */
 export function Ground() {
   const c = useThemeColors();
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <LinearGradient colors={[c.groundTop, c.background, c.groundBottom]} style={StyleSheet.absoluteFill} />
-      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
-        <Defs>
-          <RadialGradient id="teal" cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor={c.primary} stopOpacity={0.34} />
-            <Stop offset="1" stopColor={c.primary} stopOpacity={0} />
-          </RadialGradient>
-          <RadialGradient id="elec" cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor={c.elec} stopOpacity={0.16} />
-            <Stop offset="1" stopColor={c.elec} stopOpacity={0} />
-          </RadialGradient>
-          <RadialGradient id="gas" cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor={c.gas} stopOpacity={0.2} />
-            <Stop offset="1" stopColor={c.gas} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Circle cx="18%" cy="14%" r="230" fill="url(#teal)" />
-        <Circle cx="96%" cy="34%" r="190" fill="url(#elec)" />
-        <Circle cx="8%" cy="78%" r="220" fill="url(#gas)" />
-      </Svg>
-    </View>
-  );
+  return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.background }]} />;
 }
 
 /** Text that follows the chosen language's reading direction. */
@@ -70,27 +48,51 @@ export function T({ className, style, center, ...props }: TextProps & { center?:
   );
 }
 
-/** A frosted panel: translucent fill, a thin bright edge and the ground blurred behind it. */
-export function Glass({ children, style, strong }: { children: ReactNode; style?: StyleProp<ViewStyle>; strong?: boolean }) {
+/** A raised panel: the ground's own color, lifted by a light shadow up-left and a darker one down-right. */
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const c = useThemeColors();
-  const web = Platform.OS === "web" ? ({ backdropFilter: "blur(22px) saturate(1.5)" } as ViewStyle) : null;
   return (
     <View
       style={[
         {
-          borderRadius: radius.card,
+          borderRadius: radius.hero,
+          backgroundColor: c.card,
+          boxShadow: c.shadowRaised,
           borderWidth: StyleSheet.hairlineWidth,
-          borderColor: c.glassBorder,
-          backgroundColor: strong ? c.glassStrong : c.glass,
-          overflow: "hidden",
+          borderColor: c.edge,
+          padding: space.inset,
         },
-        web,
         style,
       ]}
     >
-      {Platform.OS === "ios" ? <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFill} /> : null}
-      <View style={{ padding: space.inset }}>{children}</View>
+      {children}
     </View>
+  );
+}
+
+/** A pressed-in hollow, for notices and tracks. */
+export function Well({ children, style, className }: { children: ReactNode; style?: StyleProp<ViewStyle>; className?: string }) {
+  const c = useThemeColors();
+  return (
+    <View className={className} style={[{ borderRadius: radius.control, backgroundColor: c.card, boxShadow: c.shadowInset }, style]}>
+      {children}
+    </View>
+  );
+}
+
+/** A rounded square filled with a gradient, holding one white symbol. */
+export function IconTile({ icon, kind = "brand", size = 44 }: { icon: Icon; kind?: "brand" | "elec" | "gas"; size?: number }) {
+  const c = useThemeColors();
+  const colors = kind === "elec" ? c.gradElec : kind === "gas" ? c.gradGas : c.gradBrand;
+  return (
+    <LinearGradient
+      colors={colors}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{ width: size, height: size, borderRadius: Math.round(size * 0.32), alignItems: "center", justifyContent: "center", boxShadow: c.shadowSmall }}
+    >
+      <SymbolView {...symbolProps(icon)} size={Math.round(size * 0.5)} tintColor={c.onGradient} />
+    </LinearGradient>
   );
 }
 
@@ -143,9 +145,11 @@ export function Press({
 }
 
 export function PrimaryButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+  const c = useThemeColors();
   return (
-    <Press label={label} onPress={onPress} disabled={disabled} className="min-h-[52px] rounded-control bg-primary px-4">
-      <RNText className="text-[17px] font-semibold text-primary-foreground">{label}</RNText>
+    <Press label={label} onPress={onPress} disabled={disabled} className="min-h-[52px] px-4" fill={{ borderRadius: 26, boxShadow: c.shadowGlow }}>
+      <LinearGradient colors={c.gradButton} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, { borderRadius: 26 }]} />
+      <RNText className="text-[17px] font-bold text-primary-foreground">{label}</RNText>
     </Press>
   );
 }
@@ -158,7 +162,7 @@ export function QuietButton({
 }: {
   label: string;
   onPress: () => void;
-  icon?: Parameters<typeof symbolProps>[0];
+  icon?: Icon;
   destructive?: boolean;
 }) {
   const c = useThemeColors();
@@ -166,12 +170,56 @@ export function QuietButton({
     <Press
       label={label}
       onPress={onPress}
-      className={cn("flex-row gap-stack rounded-control px-4", destructive ? "bg-destructive/15" : "bg-primary/15")}
+      className="min-h-[48px] flex-row gap-stack px-4"
       style={{ flex: 1 }}
+      fill={{ borderRadius: 24, backgroundColor: c.card, boxShadow: c.shadowSmall, borderWidth: StyleSheet.hairlineWidth, borderColor: c.edge }}
     >
       {icon ? <SymbolView {...symbolProps(icon)} size={18} tintColor={destructive ? c.destructive : c.primary} /> : null}
-      <RNText className={cn("text-[15px] font-semibold", destructive ? "text-destructive" : "text-primary")}>{label}</RNText>
+      <RNText className={cn("text-[15px] font-bold", destructive ? "text-destructive" : "text-primary")}>{label}</RNText>
     </Press>
+  );
+}
+
+/** A choice between a few options: a pressed-in track with the chosen option raised out of it. */
+export function Segmented<V extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { label: string; value: V }[];
+  value: V;
+  onChange: (value: V) => void;
+}) {
+  const c = useThemeColors();
+  return (
+    <View accessibilityRole="tablist" className="flex-row" style={{ borderRadius: 26, padding: 4, backgroundColor: c.card, boxShadow: c.shadowInset }}>
+      {options.map((o) => {
+        const selected = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => {
+              if (selected) return;
+              tick();
+              onChange(o.value);
+            }}
+            className="flex-1 active:opacity-70"
+          >
+            <View
+              className="min-h-[44px] items-center justify-center px-2"
+              style={[
+                { borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, borderColor: "transparent" },
+                selected ? { backgroundColor: c.card, boxShadow: c.shadowSmall, borderColor: c.edge } : null,
+              ]}
+            >
+              <RNText className={cn("text-center text-[13px] font-bold", selected ? "text-foreground" : "text-muted-foreground")}>{o.label}</RNText>
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
@@ -199,8 +247,8 @@ export function Field({
   const { rtl } = useI18n();
   return (
     <View style={[{ gap: space.inline }, style]}>
-      <T className="text-[13px] text-muted-foreground">{label}</T>
-      <View className="min-h-[48px] flex-row items-center rounded-control bg-input px-3" style={{ borderWidth: StyleSheet.hairlineWidth, borderColor: c.glassBorder }}>
+      <T className="text-[13px] font-semibold text-muted-foreground">{label}</T>
+      <Well className="min-h-[48px] flex-row items-center px-3">
         <TextInput
           accessibilityLabel={label}
           value={value}
@@ -213,38 +261,48 @@ export function Field({
           placeholder={keyboard === "decimal-pad" ? "0" : undefined}
           placeholderTextColor={c.mutedForeground}
           selectionColor={c.primary}
-          className="min-h-[44px] flex-1 text-[17px] text-foreground"
+          className="min-h-[44px] flex-1 text-[17px] font-semibold text-foreground"
           style={{ textAlign: rtl ? "right" : "left", fontVariant: ["tabular-nums"] }}
         />
         {unit ? <RNText className="text-[13px] text-muted-foreground">{unit}</RNText> : null}
-      </View>
+      </Well>
     </View>
   );
 }
 
-function IconButton({ icon, label, onPress, tint, fill }: { icon: Parameters<typeof symbolProps>[0]; label: string; onPress: () => void; tint: string; fill: string }) {
+function RoundButton({ label, onPress, children, fill }: { label: string; onPress: () => void; children: ReactNode; fill?: string }) {
+  const c = useThemeColors();
   return (
-    <Press label={label} onPress={onPress} className="h-[44px] w-[44px]" fill={{ borderRadius: 22, backgroundColor: fill }}>
-      <SymbolView {...symbolProps(icon)} size={20} tintColor={tint} />
+    <Press
+      label={label}
+      onPress={onPress}
+      className="h-[44px] w-[44px]"
+      fill={{ borderRadius: 22, backgroundColor: fill ?? c.card, boxShadow: c.shadowSmall, borderWidth: StyleSheet.hairlineWidth, borderColor: fill ? "transparent" : c.edge }}
+    >
+      {children}
     </Press>
   );
 }
 
-/** The top of every tab: the screen's title, then language, profile and emergency. */
+/** The top of every tab: the app's mark and the screen's title, then language, profile and emergency. */
 export function TopBar({ title }: { title: string }) {
   const c = useThemeColors();
   const { t, lang, toggle } = useI18n();
   return (
     <View className="flex-row items-center gap-stack">
-      <SymbolView {...symbolProps("bolt.fill")} size={26} tintColor={c.elec} />
-      <T className="flex-1 text-[28px] font-bold" style={{ lineHeight: 34 }} numberOfLines={1}>
+      <IconTile icon="bolt.fill" />
+      <T className="flex-1 text-[22px] font-extrabold" style={{ lineHeight: 28, letterSpacing: -0.4 }}>
         {title}
       </T>
-      <Press label={t("switchLang")} onPress={toggle} className="h-[44px] w-[44px]" fill={{ borderRadius: 22, backgroundColor: c.glassStrong }}>
-        <RNText className="text-[15px] font-semibold text-foreground">{lang === "fr" ? "ع" : "FR"}</RNText>
-      </Press>
-      <IconButton icon="person.fill" label={t("profile")} onPress={() => router.push("/profil")} tint={c.foreground} fill={c.glassStrong} />
-      <IconButton icon="phone.fill" label={t("emergency")} onPress={() => router.push("/urgence")} tint={c.destructiveForeground} fill={c.destructive} />
+      <RoundButton label={t("switchLang")} onPress={toggle}>
+        <RNText className="text-[15px] font-bold text-foreground">{lang === "fr" ? "ع" : "FR"}</RNText>
+      </RoundButton>
+      <RoundButton label={t("profile")} onPress={() => router.push("/profil")}>
+        <SymbolView {...symbolProps("person.fill")} size={20} tintColor={c.elec} />
+      </RoundButton>
+      <RoundButton label={t("emergency")} onPress={() => router.push("/urgence")} fill={c.destructive}>
+        <SymbolView {...symbolProps("phone.fill")} size={20} tintColor={c.destructiveForeground} />
+      </RoundButton>
     </View>
   );
 }
@@ -266,7 +324,7 @@ export function Screen({ children, tab = true }: { children: ReactNode; tab?: bo
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           readable,
-          { paddingHorizontal: space.margin, paddingTop: top, paddingBottom: bottom, gap: space.inset, direction: rtl ? "rtl" : "ltr" },
+          { paddingHorizontal: space.margin, paddingTop: top, paddingBottom: bottom, gap: space.margin, direction: rtl ? "rtl" : "ltr" },
         ]}
       >
         {children}
@@ -278,30 +336,112 @@ export function Screen({ children, tab = true }: { children: ReactNode; tab?: bo
 /** One line of the bill: a name, an optional colored dot, and the amount. */
 export function Line({ label, value, dot, strong }: { label: string; value: string; dot?: string; strong?: boolean }) {
   return (
-    <View className="min-h-[32px] flex-row items-center gap-stack">
-      {dot ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: dot }} /> : null}
-      <T className={cn("flex-1", strong ? "font-semibold" : "text-muted-foreground")}>{label}</T>
-      <RNText className={cn("text-[15px] text-foreground", strong && "font-semibold")} style={{ fontVariant: ["tabular-nums"] }}>
+    <View className="min-h-[36px] flex-row items-center gap-stack">
+      {dot ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot }} /> : null}
+      <T className={cn("flex-1", strong ? "font-bold" : "text-muted-foreground")}>{label}</T>
+      <RNText className={cn("text-[15px] font-semibold text-foreground", strong && "font-extrabold")} style={{ fontVariant: ["tabular-nums"] }}>
         {value}
       </RNText>
     </View>
   );
 }
 
-/** The three price tiers as one bar: each segment fills as consumption passes through it. */
-export function TierBar({ parts, limits, color, label }: { parts: number[]; limits: number[]; color: string; label: string }) {
+/** The three price tiers as one bar: each segment fills, in a gradient, as consumption passes through it. */
+export function TierBar({ parts, limits, kind, label }: { parts: number[]; limits: number[]; kind: "elec" | "gas"; label: string }) {
   const c = useThemeColors();
+  const colors = kind === "elec" ? c.gradElec : c.gradGas;
   const widths = [limits[0], limits[1] - limits[0], limits[1] - limits[0]];
   return (
     <View accessible accessibilityLabel={label} className="flex-row gap-inline">
       {parts.map((part, i) => {
         const share = i === 2 ? Math.min(1, part / widths[2]) : part / widths[i];
         return (
-          <View key={i} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: c.glassStrong, overflow: "hidden" }}>
-            <View style={{ width: `${Math.round(share * 100)}%`, height: 8, borderRadius: 4, backgroundColor: color, opacity: 0.55 + i * 0.2 }} />
+          <View key={i} style={{ flex: 1, height: 10, borderRadius: 5, backgroundColor: c.track, overflow: "hidden" }}>
+            <LinearGradient
+              colors={colors}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={{ width: `${Math.round(share * 100)}%`, height: 10, borderRadius: 5 }}
+            />
           </View>
         );
       })}
+    </View>
+  );
+}
+
+/** A plain progress bar filled with the brand gradient. */
+export function GradientBar({ share }: { share: number }) {
+  const c = useThemeColors();
+  return (
+    <View style={{ height: 10, borderRadius: 5, backgroundColor: c.track, overflow: "hidden" }}>
+      <LinearGradient
+        colors={c.gradBrand}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={{ width: `${Math.round(Math.max(0, Math.min(1, share)) * 100)}%`, height: 10, borderRadius: 5 }}
+      />
+    </View>
+  );
+}
+
+/**
+ * The total as a ring: the blue arc is electricity's share of the bill, the teal-green arc is gas's,
+ * and the empty part of the track is the subscription, taxes and duties. Its children sit on a raised disc inside.
+ */
+export function Gauge({ elec, gas, label, children, size = 240 }: { elec: number; gas: number; label: string; children: ReactNode; size?: number }) {
+  const c = useThemeColors();
+  const stroke = 18;
+  const mid = size / 2;
+  const r = (size - stroke) / 2;
+  const round = 2 * Math.PI * r;
+  const clamp = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0);
+  const e = clamp(elec);
+  const both = clamp(elec + gas);
+  const disc = size - stroke * 2 - 16;
+  const arc = (share: number, paint: string) => (
+    <Circle
+      cx={mid}
+      cy={mid}
+      r={r}
+      fill="none"
+      stroke={paint}
+      strokeWidth={stroke}
+      strokeLinecap="round"
+      strokeDasharray={`${share * round} ${round}`}
+      transform={`rotate(-90 ${mid} ${mid})`}
+    />
+  );
+  return (
+    <View accessible accessibilityLabel={label} style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <SvgGradient id="gaugeElec" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={c.gradElec[0]} />
+            <Stop offset="1" stopColor={c.gradElec[1]} />
+          </SvgGradient>
+          <SvgGradient id="gaugeGas" x1="1" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={c.gradGas[0]} />
+            <Stop offset="1" stopColor={c.gradGas[1]} />
+          </SvgGradient>
+        </Defs>
+        <Circle cx={mid} cy={mid} r={r} fill="none" stroke={c.track} strokeWidth={stroke} />
+        {both > 0.004 ? arc(both, "url(#gaugeGas)") : null}
+        {e > 0.004 ? arc(e, "url(#gaugeElec)") : null}
+      </Svg>
+      <View
+        style={{
+          width: disc,
+          height: disc,
+          borderRadius: disc / 2,
+          backgroundColor: c.card,
+          boxShadow: c.shadowRaised,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {children}
+      </View>
     </View>
   );
 }

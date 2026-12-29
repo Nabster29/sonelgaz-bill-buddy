@@ -1,12 +1,12 @@
 import { router } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { FlatList, Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Glass, Ground, Press, PrimaryButton, QuietButton, T, TopBar } from "@/components/app/ui";
+import { Card, Ground, Press, PrimaryButton, QuietButton, Segmented, T, TopBar } from "@/components/app/ui";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
-import { SegmentedControl } from "@/components/native";
 import { useToast } from "@/components/ui/Toast";
 import { formatAmount, ltr } from "@/lib/app/billing";
 import { exportCsv, printHtml } from "@/lib/app/export";
@@ -14,7 +14,7 @@ import { useI18n } from "@/lib/app/i18n";
 import { removeBill, restoreHistory, useAppState, type SavedBill } from "@/lib/app/store";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
-import { space, useThemeColors } from "@/lib/theme";
+import { radius, space, useThemeColors } from "@/lib/theme";
 
 type View_ = "consumption" | "amounts";
 const CHART_HEIGHT = 120;
@@ -25,8 +25,8 @@ function Bars({ bills, view }: { bills: SavedBill[]; view: View_ }) {
   const maxKwh = max((b) => b.kwh);
   const maxTh = max((b) => b.th);
   const maxAmount = max((b) => b.amount);
-  const bar = (share: number, color: string) => (
-    <View style={{ flex: 1, height: Math.max(3, share * CHART_HEIGHT), borderRadius: 4, backgroundColor: color }} />
+  const bar = (share: number, colors: readonly [string, string, ...string[]]) => (
+    <LinearGradient colors={colors} start={{ x: 0, y: 1 }} end={{ x: 0, y: 0 }} style={{ flex: 1, height: Math.max(4, share * CHART_HEIGHT), borderRadius: 5 }} />
   );
   return (
     // Charts read left to right in both languages, oldest first.
@@ -41,11 +41,11 @@ function Bars({ bills, view }: { bills: SavedBill[]; view: View_ }) {
           <View className="flex-row items-end gap-[2px]" style={{ height: CHART_HEIGHT }}>
             {view === "consumption" ? (
               <>
-                {bar(b.kwh / maxKwh, c.elec)}
-                {bar(b.th / maxTh, c.gas)}
+                {bar(b.kwh / maxKwh, c.gradElec)}
+                {bar(b.th / maxTh, c.gradGas)}
               </>
             ) : (
-              bar(b.amount / maxAmount, c.primary)
+              bar(b.amount / maxAmount, c.gradBrand)
             )}
           </View>
           <Text className="text-center text-[11px] text-muted-foreground" numberOfLines={1}>
@@ -82,13 +82,13 @@ export default function HistoryScreen() {
   };
 
   const header = (
-    <View className="gap-inset" style={{ paddingBottom: space.inset }}>
+    <View className="gap-margin" style={{ paddingBottom: space.inset }}>
       <TopBar title={t("tabHistory")} />
       {history.length > 0 ? (
         <>
-          <Glass strong>
+          <Card>
             <View className="gap-item">
-              <SegmentedControl
+              <Segmented
                 options={[
                   { label: t("consumption"), value: "consumption" },
                   { label: t("amounts"), value: "amounts" },
@@ -100,17 +100,17 @@ export default function HistoryScreen() {
               {view === "consumption" ? (
                 <View className="flex-row gap-inset">
                   <View className="flex-row items-center gap-inline">
-                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.elec }} />
+                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.elecBright }} />
                     <T className="text-[13px] text-muted-foreground">{t("electricity")}</T>
                   </View>
                   <View className="flex-row items-center gap-inline">
-                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.gas }} />
+                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.gasBright }} />
                     <T className="text-[13px] text-muted-foreground">{t("gas")}</T>
                   </View>
                 </View>
               ) : null}
             </View>
-          </Glass>
+          </Card>
           <View className="flex-row gap-item">
             <QuietButton
               icon="square.and.arrow.up"
@@ -127,7 +127,7 @@ export default function HistoryScreen() {
               }}
             />
           </View>
-          <T className="text-[17px] font-semibold">{t("bills")}</T>
+          <T className="text-[17px] font-extrabold">{t("bills")}</T>
         </>
       ) : null}
     </View>
@@ -150,7 +150,7 @@ export default function HistoryScreen() {
             <PrimaryButton label={t("addFirst")} onPress={() => router.navigate("/")} />
           </View>
         }
-        ItemSeparatorComponent={() => <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.glassBorder }} />}
+        ItemSeparatorComponent={() => <View style={{ height: space.item }} />}
         contentContainerStyle={[
           readable,
           {
@@ -161,19 +161,30 @@ export default function HistoryScreen() {
           },
         ]}
         renderItem={({ item }) => (
-          <View className="min-h-[64px] flex-row items-center gap-item">
+          <View
+            className="min-h-[68px] flex-row items-center gap-item"
+            style={{
+              borderRadius: radius.card,
+              paddingStart: space.inset,
+              paddingEnd: space.inline,
+              backgroundColor: c.card,
+              boxShadow: c.shadowSmall,
+              borderWidth: StyleSheet.hairlineWidth,
+              borderColor: c.edge,
+            }}
+          >
             <View className="flex-1 gap-[2px]">
-              <T className="text-[17px] font-semibold">{item.label}</T>
+              <T className="text-[17px] font-bold">{item.label}</T>
               <View className="flex-row gap-item">
-                <Text className="text-[13px] text-elec" style={{ fontVariant: ["tabular-nums"] }}>
+                <Text className="text-[13px] font-semibold text-elec" style={{ fontVariant: ["tabular-nums"] }}>
                   {ltr(formatAmount(item.kwh, 0))} {t("kwh")}
                 </Text>
-                <Text className="text-[13px] text-gas" style={{ fontVariant: ["tabular-nums"] }}>
+                <Text className="text-[13px] font-semibold text-gas" style={{ fontVariant: ["tabular-nums"] }}>
                   {ltr(formatAmount(item.th, 0))} {t("th")}
                 </Text>
               </View>
             </View>
-            <Text className="text-[17px] font-semibold text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+            <Text className="text-[17px] font-extrabold text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
               {formatAmount(item.amount)} DA
             </Text>
             <Press label={`${t("delete")} ${item.label}`} onPress={() => remove(item)} className="h-[44px] w-[44px]">

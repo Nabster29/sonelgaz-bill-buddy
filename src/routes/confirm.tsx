@@ -68,20 +68,20 @@ function Confirm() {
   }, []);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#06171a] px-6 text-[#eaf7f4]">
+    <main className="flex min-h-screen items-center justify-center bg-[#e8eef6] px-6 text-[#1e293b]">
       <div className="max-w-md space-y-8 text-center">
         <div lang="fr">
           <h1 className="text-2xl font-semibold">{copy[outcome].fr[0]}</h1>
-          <p className="mt-2 text-[#9dbfb9]">{copy[outcome].fr[1]}</p>
+          <p className="mt-2 text-[#56657b]">{copy[outcome].fr[1]}</p>
         </div>
         <div lang="ar" dir="rtl">
           <h2 className="text-2xl font-semibold">{copy[outcome].ar[0]}</h2>
-          <p className="mt-2 text-[#9dbfb9]">{copy[outcome].ar[1]}</p>
+          <p className="mt-2 text-[#56657b]">{copy[outcome].ar[1]}</p>
         </div>
         {/* A full page load: / is the phone app's page, not a page of this site's router. */}
         <a
           href="/"
-          className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#2dd4a8] px-6 font-semibold text-[#04201c]"
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-linear-to-r from-[#2563eb] to-[#0d9488] px-6 font-bold text-white shadow-[0_8px_18px_rgba(37,99,235,0.3)]"
         >
           Ouvrir l'application · افتح التطبيق
         </a>

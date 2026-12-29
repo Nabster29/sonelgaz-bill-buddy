@@ -1,15 +1,16 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { SymbolView } from "expo-symbols";
-import { Platform, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useAppColorScheme, useThemeColors } from "@/lib/theme";
+import { useThemeColors } from "@/lib/theme";
 import { useToastClearance } from "@/lib/toast-clearance";
 
 import type { TabAction } from "./tab-action-shared";
 
-const BAR_HEIGHT = 62;
+const BAR_HEIGHT = 70;
 const BAR_GAP = 16;
 
 /** Bottom space a tab screen's scroll content needs to clear the floating tab bar in Quick view. */
@@ -31,22 +32,14 @@ export function FloatingTabBar({
   action,
 }: BottomTabBarProps & { action?: TabAction }) {
   const colors = useThemeColors();
-  const dark = useAppColorScheme() === "dark";
   const insets = useSafeAreaInsets();
   useToastClearance(BAR_HEIGHT + BAR_GAP);
+  // Soft neumorphic capsule: the ground's own color, lifted by a light and a dark shadow.
   const glass = {
-    backgroundColor: dark ? "rgba(36,36,38,0.82)" : "rgba(255,255,255,0.86)",
+    backgroundColor: colors.card,
     borderWidth: 0.5,
-    borderColor: dark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.06)",
-    ...(Platform.OS === "web"
-      ? ({
-          backdropFilter: "blur(24px) saturate(180%)",
-          WebkitBackdropFilter: "blur(24px) saturate(180%)",
-          boxShadow: dark
-            ? "0 8px 28px rgba(0,0,0,0.45)"
-            : "0 8px 28px rgba(0,0,0,0.12)",
-        } as object)
-      : null),
+    borderColor: colors.edge,
+    boxShadow: colors.shadowRaised,
   };
   const routes = state.routes.filter((r) => {
     const o = descriptors[r.key].options as {
@@ -109,7 +102,7 @@ export function FloatingTabBar({
               const focused = state.routes[state.index]?.key === route.key;
               const tint = focused
                 ? (options.tabBarActiveTintColor ?? colors.primary)
-                : colors.foreground;
+                : colors.mutedForeground;
               const label =
                 typeof options.tabBarLabel === "string"
                   ? options.tabBarLabel
@@ -139,15 +132,40 @@ export function FloatingTabBar({
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 2,
-                    backgroundColor: focused
-                      ? dark
-                        ? "rgba(255,255,255,0.12)"
-                        : "rgba(0,0,0,0.06)"
-                      : "transparent",
                   }}
                 >
-                  <View>
-                    {options.tabBarIcon?.({ focused, color: tint, size: 24 })}
+                  <View
+                    style={{
+                      width: 38,
+                      height: 38,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {focused ? (
+                      // The selected tab's icon sits on a gradient rounded square.
+                      <LinearGradient
+                        colors={colors.gradBrand}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={
+                          {
+                            position: "absolute",
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            borderRadius: 13,
+                            boxShadow: colors.shadowGlow,
+                          } as object
+                        }
+                      />
+                    ) : null}
+                    {options.tabBarIcon?.({
+                      focused,
+                      color: focused ? colors.onGradient : tint,
+                      size: 22,
+                    })}
                     {badge != null ? (
                       <View
                         style={{
@@ -177,7 +195,7 @@ export function FloatingTabBar({
                   </View>
                   <Text
                     numberOfLines={1}
-                    style={{ fontSize: 11, fontWeight: "600", color: tint }}
+                    style={{ fontSize: 11, fontWeight: "700", color: tint }}
                   >
                     {label}
                   </Text>

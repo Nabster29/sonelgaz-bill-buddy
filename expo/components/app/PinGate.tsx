@@ -1,14 +1,12 @@
-import { SymbolView } from "expo-symbols";
 import { useState, type ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, TextInput, View } from "react-native";
 
 import { useI18n } from "@/lib/app/i18n";
 import { unlock, usePin } from "@/lib/app/pin";
 import { useAppState } from "@/lib/app/store";
-import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
-import { Ground, T } from "./ui";
+import { Ground, IconTile, T } from "./ui";
 
 /** Holds the app behind the PIN, when one is set, until the right code is typed. */
 export function PinGate({ children }: { children: ReactNode }) {
@@ -43,8 +41,8 @@ export function PinGate({ children }: { children: ReactNode }) {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <Ground />
       <View className="flex-1 items-center justify-center gap-inset px-margin">
-        <SymbolView {...symbolProps("bolt.fill")} size={44} tintColor={c.elec} />
-        <T center className="text-[22px] font-bold">
+        <IconTile icon="bolt.fill" size={72} />
+        <T center className="text-[22px] font-extrabold">
           {t("appName")}
         </T>
         <T center className={wrong ? "text-destructive" : "text-muted-foreground"}>
@@ -59,8 +57,8 @@ export function PinGate({ children }: { children: ReactNode }) {
           secureTextEntry
           maxLength={4}
           selectionColor={c.primary}
-          className="min-h-[56px] w-[180px] rounded-control bg-input text-center text-[28px] text-foreground"
-          style={{ borderWidth: StyleSheet.hairlineWidth, borderColor: c.glassBorder, letterSpacing: 12 }}
+          className="min-h-[56px] w-[180px] rounded-control bg-input text-center text-[28px] font-bold text-foreground"
+          style={{ boxShadow: c.shadowInset, letterSpacing: 12 }}
         />
       </View>
     </KeyboardAvoidingView>

@@ -24,9 +24,9 @@ import { useI18n } from "../lib/app/i18n";
 import { useAccountSync } from "../lib/app/sync";
 import { palette } from "../lib/theme";
 
-// This app is dark only: pin the phone's own controls (tab bar, segmented buttons) to dark too,
-// so they do not follow a phone set to light.
-if (Platform.OS !== "web") Appearance.setColorScheme("dark");
+// This app is light only: pin the phone's own controls (tab bar, switches, date pickers) to light too,
+// so they do not follow a phone set to dark.
+if (Platform.OS !== "web") Appearance.setColorScheme("light");
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -66,22 +66,22 @@ export default function RootLayout() {
   const entranceReady = useEntranceReady();
   const { t } = useI18n();
   useAccountSync();
-  const colors = palette.dark;
+  const colors = palette.light;
   const subScreen = {
     headerShown: true,
     headerBackButtonDisplayMode: "minimal" as const,
     headerTintColor: colors.primary,
     headerTitleStyle: { color: colors.foreground },
     headerShadowVisible: false,
-    headerStyle: Platform.OS === "web" ? { backgroundColor: colors.groundTop } : undefined,
+    headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
     contentStyle: { backgroundColor: colors.background },
   };
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
     if (Platform.OS !== "web") return;
-    // This app is dark only.
-    colorScheme.set("dark");
+    // This app is light only.
+    colorScheme.set("light");
   }, []);
 
   useLayoutEffect(() => {
@@ -104,7 +104,7 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
-                <StatusBar style="light" />
+                <StatusBar style="dark" />
                 <ExpandHost>
                   <PinGate>
                     <LovableApiGate>

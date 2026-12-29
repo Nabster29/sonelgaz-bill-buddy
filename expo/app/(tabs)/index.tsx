@@ -2,8 +2,8 @@ import { useState } from "react";
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { Field, Glass, Line, PrimaryButton, Screen, T, TierBar, TopBar } from "@/components/app/ui";
-import { SegmentedControl, Toggle } from "@/components/native";
+import { Card, Field, Gauge, IconTile, Line, PrimaryButton, Screen, Segmented, T, TierBar, TopBar } from "@/components/app/ui";
+import { Toggle } from "@/components/native";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import { useToast } from "@/components/ui/Toast";
 import {
@@ -63,35 +63,56 @@ export default function CalcScreen() {
       <TopBar title={t("tabCalc")} />
 
       <Animated.View entering={enter(0)}>
-        <Glass strong>
-          <T className="text-[13px] text-muted-foreground">{t("total")}</T>
-          <View className="flex-row" style={{ direction: "ltr" }}>
-            <RollingNumber value={bill.total} format={(v) => formatAmount(v)} size={44} weight="bold" unit="DA" color={c.primary} />
-          </View>
-          <View className="mt-item gap-stack">
-            <View className="flex-row items-center gap-stack">
-              <T className="text-[13px] font-semibold text-elec" style={{ width: 96 }}>
-                {ltr(formatAmount(kwh, 0))} {t("kwh")}
+        <View className="gap-margin">
+          <Card style={{ alignItems: "center", paddingVertical: 20 }}>
+            <Gauge
+              elec={bill.htElec / bill.total}
+              gas={bill.htGas / bill.total}
+              label={`${t("total")} ${da(bill.total)}. ${t("electricity")} ${da(bill.htElec)}, ${t("gas")} ${da(bill.htGas)}`}
+            >
+              <T center className="text-[11px] font-bold uppercase text-muted-foreground" style={{ letterSpacing: 1.6 }}>
+                {t("total")}
               </T>
-              <View className="flex-1">
-                <TierBar parts={bill.elecParts} limits={[ELEC_TIERS[0].upTo, ELEC_TIERS[1].upTo]} color={c.elec} label={t("electricity")} />
+              <View className="flex-row" style={{ direction: "ltr" }}>
+                <RollingNumber value={bill.total} format={(v) => formatAmount(v)} size={28} weight="heavy" unit="DA" color={c.elec} />
               </View>
-            </View>
-            <View className="flex-row items-center gap-stack">
-              <T className="text-[13px] font-semibold text-gas" style={{ width: 96 }}>
-                {ltr(formatAmount(th, 0))} {t("th")}
+              <T center className="text-[13px] font-semibold text-muted-foreground">
+                {period.trim() || currentQuarterLabel()}
               </T>
-              <View className="flex-1">
-                <TierBar parts={bill.gasParts} limits={[GAS_TIERS[0].upTo, GAS_TIERS[1].upTo]} color={c.gas} label={t("gas")} />
+            </Gauge>
+          </Card>
+          <View className="flex-row gap-inset">
+            <Card style={{ flex: 1, gap: 12 }}>
+              <View className="flex-row items-center gap-stack">
+                <IconTile icon="bolt.fill" kind="elec" size={40} />
+                <View className="flex-1">
+                  <T className="text-[20px] font-extrabold" style={{ lineHeight: 24, fontVariant: ["tabular-nums"] }}>
+                    {ltr(formatAmount(kwh, 0))}
+                  </T>
+                  <T className="text-[13px] font-semibold text-muted-foreground">{t("kwh")}</T>
+                </View>
               </View>
-            </View>
+              <TierBar parts={bill.elecParts} limits={[ELEC_TIERS[0].upTo, ELEC_TIERS[1].upTo]} kind="elec" label={t("electricity")} />
+            </Card>
+            <Card style={{ flex: 1, gap: 12 }}>
+              <View className="flex-row items-center gap-stack">
+                <IconTile icon="flame.fill" kind="gas" size={40} />
+                <View className="flex-1">
+                  <T className="text-[20px] font-extrabold" style={{ lineHeight: 24, fontVariant: ["tabular-nums"] }}>
+                    {ltr(formatAmount(th, 0))}
+                  </T>
+                  <T className="text-[13px] font-semibold text-muted-foreground">{t("th")}</T>
+                </View>
+              </View>
+              <TierBar parts={bill.gasParts} limits={[GAS_TIERS[0].upTo, GAS_TIERS[1].upTo]} kind="gas" label={t("gas")} />
+            </Card>
           </View>
-        </Glass>
+        </View>
       </Animated.View>
 
       <Animated.View entering={enter(1)}>
         <View className="gap-item">
-        <SegmentedControl
+        <Segmented
           options={[
             { label: t("byConsumption"), value: "consumption" },
             { label: t("byIndex"), value: "index" },
@@ -124,11 +145,11 @@ export default function CalcScreen() {
       </Animated.View>
 
       <Animated.View entering={enter(2)}>
-        <Glass>
+        <Card>
           <View className="gap-item">
             <View className="gap-stack">
               <T className="text-[13px] text-muted-foreground">{t("fixedDuty")}</T>
-              <SegmentedControl
+              <Segmented
                 options={[
                   { label: `${t("old")} · 100 DA`, value: "old" },
                   { label: `${t("current")} · 200 DA`, value: "current" },
@@ -139,7 +160,7 @@ export default function CalcScreen() {
             </View>
             <View className="gap-stack">
               <T className="text-[13px] text-muted-foreground">{t("housingTax")}</T>
-              <SegmentedControl
+              <Segmented
                 options={[
                   { label: `${t("old")} · 150 DA`, value: "old" },
                   { label: `${t("current")} · 200 DA`, value: "current" },
@@ -150,13 +171,13 @@ export default function CalcScreen() {
             </View>
             <Toggle label={t("cash")} detail={t("cashDetail")} value={cash} onChange={setCash} />
           </View>
-        </Glass>
+        </Card>
       </Animated.View>
 
-      <Glass>
-        <T className="mb-stack text-[17px] font-semibold">{t("detail")}</T>
-        <Line dot={c.elec} label={t("htElec")} value={da(bill.htElec)} />
-        <Line dot={c.gas} label={t("htGas")} value={da(bill.htGas)} />
+      <Card>
+        <T className="mb-stack text-[17px] font-extrabold">{t("detail")}</T>
+        <Line dot={c.elecBright} label={t("htElec")} value={da(bill.htElec)} />
+        <Line dot={c.gasBright} label={t("htGas")} value={da(bill.htGas)} />
         <Line label={t("subscription")} value={da(bill.subscription)} />
         <Line strong label={t("ht")} value={da(bill.ht)} />
         <Line label={t("vat9")} value={da(bill.vat9)} />
@@ -166,7 +187,7 @@ export default function CalcScreen() {
         <Line strong label={t("net")} value={da(bill.net)} />
         {cash ? <Line label={t("stamp")} value={da(bill.stamp)} /> : null}
         <Line strong label={t("total")} value={da(bill.total)} />
-      </Glass>
+      </Card>
 
       <View className="gap-item">
         <Field label={t("period")} value={period} onChangeText={setPeriod} keyboard="default" />
