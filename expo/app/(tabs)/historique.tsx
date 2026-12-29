@@ -11,6 +11,7 @@ import { Card, Ground, Press, PrimaryButton, QuietButton, Segmented, T, TabEnter
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { useToast } from "@/components/ui/Toast";
 import { formatAmount, ltr } from "@/lib/app/billing";
+import { HistoryAgentTools } from "@/components/app/AgentTools";
 import { chronological } from "@/lib/app/history-order";
 import { exportCsv, printHtml } from "@/lib/app/export";
 import { useI18n } from "@/lib/app/i18n";
@@ -233,6 +234,7 @@ export default function HistoryScreen() {
 
   const header = (
     <View className="gap-margin" style={{ paddingBottom: space.inset }}>
+      <HistoryAgentTools bills={history} water={water} />
       <TopBar title={t("tabHistory")} />
       <ServiceSwitch />
       {history.length > 0 ? (

@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "sdk_version": "3.8.0",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://hixolfrablwwzcjplcrr.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "sonelgaz-bill-buddy",
+      "version": "0.1.0",
+      "title": "Sonelgaz Bill Buddy"
+    },
+    "tools": [
+      {
+        "name": "list_bills",
+        "title": "List saved bills",
+        "description": "List the signed-in person's bills synced to their account (electricity & gas, or water). Bills kept only on a phone that never synced are not included.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "service": {
+              "default": "all",
+              "description": "Which bills: energy = electricity & gas (kWh, Th), water = ADE (m³), all = both.",
+              "type": "string",
+              "enum": [
+                "all",
+                "energy",
+                "water"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "calculate_energy_bill",
+        "title": "Calculate an electricity & gas bill",
+        "description": "Estimate a quarterly Sonelgaz electricity and gas bill in Algerian dinars (DA) from the consumption, with the amount per tier, taxes and total. An independent estimate, not affiliated with Sonelgaz.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "kwh": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000,
+              "description": "Electricity used over the quarter, in kWh."
+            },
+            "th": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000000,
+              "description": "Gas used over the quarter, in thermies (Th). 0 without gas."
+            },
+            "cash": {
+              "default": false,
+              "description": "Paid in cash: adds the stamp duty.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kwh",
+            "th"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "calculate_water_bill",
+        "title": "Calculate a water bill",
+        "description": "Estimate a quarterly ADE water bill in Algerian dinars (DA) from the consumption in m³, with the amount per tier, subscriptions, taxes and total. An independent estimate.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "m3": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100000,
+              "description": "Water used over the quarter, in cubic metres (m³)."
+            },
+            "cash": {
+              "default": false,
+              "description": "Paid in cash: adds the stamp duty.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "m3"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

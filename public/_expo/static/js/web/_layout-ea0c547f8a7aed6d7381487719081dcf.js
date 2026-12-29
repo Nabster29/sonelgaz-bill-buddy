@@ -26,10 +26,10 @@ __d(function (global, require, _$$_IMPORT_DEFAULT, _$$_IMPORT_ALL, module, expor
     "tabBadge": "EFtDwW_tabBadge",
     "navigationMenuRoot": "EFtDwW_navigationMenuRoot",
     "emptyTabBadge": "EFtDwW_emptyTabBadge",
+    "navigationMenuTrigger": "EFtDwW_navigationMenuTrigger",
     "nativeTabsContainer": "EFtDwW_nativeTabsContainer",
     "tabContent": "EFtDwW_tabContent",
-    "tabText": "EFtDwW_tabText",
-    "navigationMenuTrigger": "EFtDwW_navigationMenuTrigger"
+    "tabText": "EFtDwW_tabText"
   }, {
     unstable_styles: {
       "tabBadge": {
@@ -44,6 +44,10 @@ __d(function (global, require, _$$_IMPORT_DEFAULT, _$$_IMPORT_ALL, module, expor
         "$$css": true,
         "_": "EFtDwW_emptyTabBadge"
       },
+      "navigationMenuTrigger": {
+        "$$css": true,
+        "_": "EFtDwW_navigationMenuTrigger"
+      },
       "nativeTabsContainer": {
         "$$css": true,
         "_": "EFtDwW_nativeTabsContainer"
@@ -55,10 +59,6 @@ __d(function (global, require, _$$_IMPORT_DEFAULT, _$$_IMPORT_ALL, module, expor
       "tabText": {
         "$$css": true,
         "_": "EFtDwW_tabText"
-      },
-      "navigationMenuTrigger": {
-        "$$css": true,
-        "_": "EFtDwW_navigationMenuTrigger"
       }
     }
   }, {});

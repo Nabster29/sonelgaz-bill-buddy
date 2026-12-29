@@ -85,16 +85,19 @@ export type Bill = {
 
 const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
 
+/** The item at a position known to exist: same value as list[i], typed for the stricter backend check. */
+const at = <T>(list: readonly T[], i: number): T => list[i] as T;
+
 export function computeBill({ kwh, th, fixedDuty, housingTax, cash }: BillInput): Bill {
   const elecParts = splitTiers(kwh, ELEC_TIERS);
   const gasParts = splitTiers(th, GAS_TIERS);
-  const elecHT = elecParts.map((q, i) => q * ELEC_TIERS[i].price);
-  const gasHT = gasParts.map((q, i) => q * GAS_TIERS[i].price);
+  const elecHT = elecParts.map((q, i) => q * at(ELEC_TIERS, i).price);
+  const gasHT = gasParts.map((q, i) => q * at(GAS_TIERS, i).price);
   const htElec = sum(elecHT);
   const htGas = sum(gasHT);
   const ht = htElec + htGas + SUBSCRIPTION;
-  const vat9 = (elecHT[0] + elecHT[1] + gasHT[0] + gasHT[1] + SUBSCRIPTION) * 0.09;
-  const vat19 = (elecHT[2] + gasHT[2]) * 0.19;
+  const vat9 = (at(elecHT, 0) + at(elecHT, 1) + at(gasHT, 0) + at(gasHT, 1) + SUBSCRIPTION) * 0.09;
+  const vat19 = (at(elecHT, 2) + at(gasHT, 2)) * 0.19;
   const net = ht + vat9 + vat19 + fixedDuty + housingTax;
   const stamp = cash ? Math.ceil(net / 100) : 0;
   return {
@@ -160,8 +163,8 @@ export type WaterBill = {
 
 export function computeWaterBill({ m3, cash }: { m3: number; cash: boolean }): WaterBill {
   const parts = splitTiers(m3, WATER_TIERS);
-  const waterAmounts = parts.map((q, i) => q * WATER_TIERS[i].water);
-  const sanitationAmounts = parts.map((q, i) => q * WATER_TIERS[i].sanitation);
+  const waterAmounts = parts.map((q, i) => q * at(WATER_TIERS, i).water);
+  const sanitationAmounts = parts.map((q, i) => q * at(WATER_TIERS, i).sanitation);
   const water = sum(waterAmounts);
   const sanitation = sum(sanitationAmounts);
   const vat = (water + sanitation + WATER_SUBSCRIPTION + SANITATION_SUBSCRIPTION) * WATER_VAT;
@@ -209,7 +212,7 @@ export type TierWarning = { kind: "none" } | { kind: "near"; nextTier: number; r
 export function tierWarning(quantity: number, tiers: readonly Step[]): TierWarning {
   const i = tierIndex(quantity, tiers);
   if (i === tiers.length - 1) return { kind: "top" };
-  const limit = tiers[i].upTo;
+  const limit = at(tiers, i).upTo;
   if (quantity >= limit * 0.8) return { kind: "near", nextTier: i + 1, remaining: limit - quantity };
   return { kind: "none" };
 }
@@ -218,7 +221,7 @@ export type ApplianceCost = { kwh: number; cost: number };
 
 /** Energy and cost, tax included, of an appliance at the price of one electricity tier. */
 export function applianceCost(watts: number, hoursPerDay: number, tier: number) {
-  const { price, vat } = ELEC_TIERS[tier];
+  const { price, vat } = at(ELEC_TIERS, tier);
   const perKwh = price * (1 + vat);
   const hourKwh = positive(watts) / 1000;
   const dayKwh = hourKwh * Math.min(24, positive(hoursPerDay));
@@ -238,7 +241,7 @@ export function applianceTier(watts: number, hoursPerDay: number): number {
 /** "3 000,93": two decimals, a comma, thousands in groups of three. */
 export function formatAmount(value: number, decimals = 2): string {
   const fixed = (Number.isFinite(value) ? value : 0).toFixed(decimals);
-  const [whole, fraction] = fixed.split(".");
+  const [whole = "", fraction] = fixed.split(".");
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
   return fraction ? `${grouped},${fraction}` : grouped;
 }
