@@ -14,8 +14,6 @@ import { Route as SplatRouteImport } from './routes/$'
 import { Route as ConfirmRouteImport } from './routes/confirm'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
-import { Route as ApiPublicScanInvoiceRouteImport } from './routes/api/public/scan-invoice'
-import { Route as ApiPublicScanPlateRouteImport } from './routes/api/public/scan-plate'
 import { Route as ApiPublicSyncRouteImport } from './routes/api/public/sync'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 
@@ -44,16 +42,6 @@ const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
   path: '/api/public/account',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicScanInvoiceRoute = ApiPublicScanInvoiceRouteImport.update({
-  id: '/api/public/scan-invoice',
-  path: '/api/public/scan-invoice',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicScanPlateRoute = ApiPublicScanPlateRouteImport.update({
-  id: '/api/public/scan-plate',
-  path: '/api/public/scan-plate',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicSyncRoute = ApiPublicSyncRouteImport.update({
   id: '/api/public/sync',
   path: '/api/public/sync',
@@ -71,8 +59,6 @@ export interface FileRoutesByFullPath {
   '/confirm': typeof ConfirmRoute
   '/privacy': typeof PrivacyRoute
   '/api/public/account': typeof ApiPublicAccountRoute
-  '/api/public/scan-invoice': typeof ApiPublicScanInvoiceRoute
-  '/api/public/scan-plate': typeof ApiPublicScanPlateRoute
   '/api/public/sync': typeof ApiPublicSyncRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
@@ -82,8 +68,6 @@ export interface FileRoutesByTo {
   '/confirm': typeof ConfirmRoute
   '/privacy': typeof PrivacyRoute
   '/api/public/account': typeof ApiPublicAccountRoute
-  '/api/public/scan-invoice': typeof ApiPublicScanInvoiceRoute
-  '/api/public/scan-plate': typeof ApiPublicScanPlateRoute
   '/api/public/sync': typeof ApiPublicSyncRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
@@ -94,8 +78,6 @@ export interface FileRoutesById {
   '/confirm': typeof ConfirmRoute
   '/privacy': typeof PrivacyRoute
   '/api/public/account': typeof ApiPublicAccountRoute
-  '/api/public/scan-invoice': typeof ApiPublicScanInvoiceRoute
-  '/api/public/scan-plate': typeof ApiPublicScanPlateRoute
   '/api/public/sync': typeof ApiPublicSyncRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
@@ -107,8 +89,6 @@ export interface FileRouteTypes {
     | '/confirm'
     | '/privacy'
     | '/api/public/account'
-    | '/api/public/scan-invoice'
-    | '/api/public/scan-plate'
     | '/api/public/sync'
     | '/api/public/version'
   fileRoutesByTo: FileRoutesByTo
@@ -118,8 +98,6 @@ export interface FileRouteTypes {
     | '/confirm'
     | '/privacy'
     | '/api/public/account'
-    | '/api/public/scan-invoice'
-    | '/api/public/scan-plate'
     | '/api/public/sync'
     | '/api/public/version'
   id:
@@ -129,8 +107,6 @@ export interface FileRouteTypes {
     | '/confirm'
     | '/privacy'
     | '/api/public/account'
-    | '/api/public/scan-invoice'
-    | '/api/public/scan-plate'
     | '/api/public/sync'
     | '/api/public/version'
   fileRoutesById: FileRoutesById
@@ -141,8 +117,6 @@ export interface RootRouteChildren {
   ConfirmRoute: typeof ConfirmRoute
   PrivacyRoute: typeof PrivacyRoute
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
-  ApiPublicScanInvoiceRoute: typeof ApiPublicScanInvoiceRoute
-  ApiPublicScanPlateRoute: typeof ApiPublicScanPlateRoute
   ApiPublicSyncRoute: typeof ApiPublicSyncRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
@@ -184,20 +158,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/scan-invoice': {
-      id: '/api/public/scan-invoice'
-      path: '/api/public/scan-invoice'
-      fullPath: '/api/public/scan-invoice'
-      preLoaderRoute: typeof ApiPublicScanInvoiceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/scan-plate': {
-      id: '/api/public/scan-plate'
-      path: '/api/public/scan-plate'
-      fullPath: '/api/public/scan-plate'
-      preLoaderRoute: typeof ApiPublicScanPlateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/sync': {
       id: '/api/public/sync'
       path: '/api/public/sync'
@@ -221,8 +181,6 @@ const rootRouteChildren: RootRouteChildren = {
   ConfirmRoute: ConfirmRoute,
   PrivacyRoute: PrivacyRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
-  ApiPublicScanInvoiceRoute: ApiPublicScanInvoiceRoute,
-  ApiPublicScanPlateRoute: ApiPublicScanPlateRoute,
   ApiPublicSyncRoute: ApiPublicSyncRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
