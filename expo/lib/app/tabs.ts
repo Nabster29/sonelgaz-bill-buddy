@@ -23,6 +23,7 @@ export const tabs: AppTab[] = [
   { name: "scan", title: "tabScan", sf: { default: "camera", selected: "camera.fill" }, md: "photo_camera", web: "photo_camera" },
   { name: "appareils", title: "tabAppliances", sf: { default: "lightbulb", selected: "lightbulb.fill" }, md: "lightbulb", web: "lightbulb" },
   { name: "historique", title: "tabHistory", sf: { default: "clock", selected: "clock.fill" }, md: "schedule", web: "schedule" },
+  { name: "conseils", title: "tabAdvice", sf: { default: "sparkles", selected: "sparkles" }, md: "auto_awesome", web: "auto_awesome" },
 ];
 
 export const accent = "#2563eb";

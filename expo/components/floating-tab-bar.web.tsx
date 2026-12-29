@@ -142,7 +142,8 @@ export function FloatingTabBar({
                   onPress={onPress}
                   style={{
                     // Five tabs fit a phone's width only with narrower items.
-                    minWidth: routes.length > 4 ? 64 : 76,
+                    minWidth: routes.length > 5 ? 52 : routes.length > 4 ? 64 : 76,
+                    flexShrink: 1,
                     minHeight: 44,
                     paddingHorizontal: routes.length > 4 ? 2 : 14,
                     borderRadius: (BAR_HEIGHT - 8) / 2,
@@ -205,7 +206,7 @@ export function FloatingTabBar({
                   </View>
                   <Text
                     numberOfLines={1}
-                    style={{ fontSize: 11, fontWeight: "700", color: tint }}
+                    style={{ fontSize: routes.length > 5 ? 10 : 11, fontWeight: "700", color: tint }}
                   >
                     {label}
                   </Text>

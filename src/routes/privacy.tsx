@@ -32,7 +32,7 @@ const fr: [string, string[]][] = [
   [
     "Photos de facture et de plaque",
     [
-      "Une photo que vous choisissez de faire lire part directement de votre appareil vers le service d'intelligence artificielle que vous avez choisi dans Profil (Google, OpenAI, Anthropic ou un service personnalisé), avec votre propre clé, uniquement pour y lire les chiffres. Elle ne passe pas par nos serveurs et l'application ne la conserve pas. Votre clé reste sur l'appareil.",
+      "Une photo que vous choisissez de faire lire part directement de votre appareil vers le service d'intelligence artificielle que vous avez choisi dans Profil (Google, OpenAI, Anthropic ou un service personnalisé), avec votre propre clé, uniquement pour y lire les chiffres. Elle ne passe pas par nos serveurs et l'application ne la conserve pas. Le bouton « Analyse approfondie » des Conseils envoie, quand vous l'appuyez, votre historique de factures à ce même service. Votre clé reste sur l'appareil.",
     ],
   ],
   [
@@ -69,7 +69,7 @@ const ar: [string, string[]][] = [
   [
     "صور الفاتورة ولوحة الجهاز",
     [
-      "تُرسل الصورة التي تختار قراءتها مباشرة من جهازك إلى خدمة الذكاء الاصطناعي التي اخترتها في الملف الشخصي (Google أو OpenAI أو Anthropic أو خدمة مخصّصة)، بمفتاحك الخاص، لقراءة الأرقام فقط. لا تمرّ عبر خوادمنا والتطبيق لا يحتفظ بها. مفتاحك يبقى على الجهاز.",
+      "تُرسل الصورة التي تختار قراءتها مباشرة من جهازك إلى خدمة الذكاء الاصطناعي التي اخترتها في الملف الشخصي (Google أو OpenAI أو Anthropic أو خدمة مخصّصة)، بمفتاحك الخاص، لقراءة الأرقام فقط. لا تمرّ عبر خوادمنا والتطبيق لا يحتفظ بها. زر «تحليل معمّق» في النصائح يرسل، عند الضغط عليه، سجل فواتيرك إلى الخدمة نفسها. مفتاحك يبقى على الجهاز.",
     ],
   ],
   [

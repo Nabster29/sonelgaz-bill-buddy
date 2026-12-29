@@ -40,6 +40,15 @@ Return only a JSON object, with no other text, of this shape:
 - name: a short name of the appliance when it can be read.
 Use null for anything that cannot be read with confidence. Never guess.`;
 
+/** Asks for saving advice on the bills listed in `history`, answered in the app's language. */
+export function advicePrompt(lang: "fr" | "ar", history: string): string {
+  return `You advise an Algerian household on saving electricity, gas and water. Their quarterly bills, oldest first:
+${history}
+Prices rise by tier per quarter: electricity above 125 kWh and again above 250 kWh; gas above 1125 Th and again above 2500 Th; water above 25 m3.
+Give 3 to 5 short, concrete tips that use their own figures (seasons, peaks, tiers). Plain text, no markdown, one tip per line, at most 150 words.
+Answer in ${lang === "ar" ? "Arabic" : "French"}.`;
+}
+
 const TEST_PROMPT = "Reply with the single word OK.";
 
 export function modelOf(config: OwnAi): string {
@@ -239,6 +248,11 @@ export async function readWaterInvoiceWithOwnAi(config: OwnAi, photo: OwnPhoto, 
 
 export async function readPlateWithOwnAi(config: OwnAi, photo: OwnPhoto, send: Fetch = defaultSend): Promise<PlateReading> {
   return plateFrom(await ask(config, PLATE_PROMPT, photo, send));
+}
+
+/** Sends the advice request (text only) and returns the service's answer. */
+export async function adviseWithOwnAi(config: OwnAi, prompt: string, send: Fetch = defaultSend): Promise<string> {
+  return (await ask(config, prompt, undefined, send)).trim();
 }
 
 /** Sends a tiny text-only request: resolves when the service answers, throws an OwnAiError otherwise. */
