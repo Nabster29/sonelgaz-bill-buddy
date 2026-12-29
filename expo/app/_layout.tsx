@@ -113,6 +113,7 @@ export default function RootLayout() {
                       <Stack.Screen name="profil" options={{ ...subScreen, title: t("profile") }} />
                       <Stack.Screen name="urgence" options={{ ...subScreen, title: t("emergency") }} />
                       <Stack.Screen name="confidentialite" options={{ ...subScreen, title: t("privacy") }} />
+                      <Stack.Screen name="installer-android" options={{ ...subScreen, title: t("apkGuide") }} />
                     </Stack>
                   </LovableApiGate>
                   </PinGate>

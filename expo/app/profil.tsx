@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 
 import { Account } from "@/components/app/Account";
 import { RemindersSection } from "@/components/app/Reminders";
@@ -105,8 +105,12 @@ export default function ProfileScreen() {
 
       <Account />
 
-      <View className="flex-row">
+      <View className="flex-row flex-wrap gap-item">
         <QuietButton icon="doc.text" label={t("privacy")} onPress={() => router.push("/confidentialite")} />
+        {/* Apple refuses apps that mention another phone platform: the guide is not offered on iPhone. */}
+        {Platform.OS !== "ios" ? (
+          <QuietButton icon="arrow.down" label={t("apkGuide")} onPress={() => router.push("/installer-android")} />
+        ) : null}
       </View>
 
       <T center className="text-[13px] text-muted-foreground">
