@@ -21,3 +21,7 @@ export async function askReminderAccess(): Promise<ReminderAccess> {
 export async function showReminderNow(_text: string, _title: string): Promise<boolean> {
   return false;
 }
+
+/** One app, one copy of the reminder: nothing else on the phone could have shown it. */
+export const lastShownAt = () => 0;
+export function markShown(_at: number) {}

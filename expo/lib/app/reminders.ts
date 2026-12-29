@@ -38,3 +38,14 @@ export function upcoming(nextAt: number, months: ReminderMonths, count: number):
   while (dates.length < count) dates.push(addMonths(dates[dates.length - 1], months));
   return dates;
 }
+
+/**
+ * What opening the app does with a due reminder: it always moves to its next date, and the app shows it only when
+ * nothing has shown that due date yet — not the phone at its date, not another window of the app (`shownAt`, the
+ * last time this device showed one).
+ */
+export function onOpening(reminder: Reminder | undefined, now: number, seen: { systemDelivers: boolean; shownAt: number }): { moved: Reminder; show: boolean } | null {
+  if (!reminder || !isDue(reminder, now)) return null;
+  const moved = { ...reminder, nextAt: nextAfter(reminder.nextAt, reminder.months, now) };
+  return { moved, show: !seen.systemDelivers && seen.shownAt < reminder.nextAt };
+}

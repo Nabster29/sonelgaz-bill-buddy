@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { addMonths, firstDue, isDue, nextAfter, REMINDER_DEFAULT_MONTHS, upcoming } from "./reminders";
+import { addMonths, firstDue, isDue, nextAfter, onOpening, REMINDER_DEFAULT_MONTHS, upcoming } from "./reminders";
 
 const at = (y: number, m: number, d: number, h = 10) => new Date(y, m - 1, d, h, 0, 0, 0).getTime();
 
@@ -38,5 +38,36 @@ describe("meter reminder", () => {
 
   test("lists the coming dates", () => {
     expect(upcoming(at(2026, 3, 15), 3, 3)).toEqual([at(2026, 3, 15), at(2026, 6, 15), at(2026, 9, 15)]);
+  });
+
+  describe("a due reminder appears once", () => {
+    const reminder = { on: true, months: 2 as const, nextAt: at(2026, 3, 15) };
+    const opened = at(2026, 3, 16, 9);
+
+    test("the phone delivered it at its date: opening the app shows nothing more, and moves on", () => {
+      const due = onOpening(reminder, opened, { systemDelivers: true, shownAt: 0 });
+      expect(due?.show).toBe(false);
+      expect(due?.moved.nextAt).toBe(at(2026, 5, 15));
+      // The next opening has nothing left to show either.
+      expect(onOpening(due?.moved, opened + 60_000, { systemDelivers: true, shownAt: 0 })).toBeNull();
+    });
+
+    test("where nothing delivers it, the first opening shows it and a second window does not", () => {
+      expect(onOpening(reminder, opened, { systemDelivers: false, shownAt: 0 })?.show).toBe(true);
+      // A window that still holds the same due date, after another one showed it.
+      const second = onOpening(reminder, opened + 5_000, { systemDelivers: false, shownAt: opened });
+      expect(second?.show).toBe(false);
+      expect(second?.moved.nextAt).toBe(at(2026, 5, 15));
+    });
+
+    test("the following due date is shown again", () => {
+      const next = { ...reminder, nextAt: at(2026, 5, 15) };
+      expect(onOpening(next, at(2026, 5, 15, 12), { systemDelivers: false, shownAt: opened })?.show).toBe(true);
+    });
+
+    test("nothing happens before the date or when switched off", () => {
+      expect(onOpening(reminder, at(2026, 3, 14), { systemDelivers: false, shownAt: 0 })).toBeNull();
+      expect(onOpening({ ...reminder, on: false }, opened, { systemDelivers: false, shownAt: 0 })).toBeNull();
+    });
   });
 });

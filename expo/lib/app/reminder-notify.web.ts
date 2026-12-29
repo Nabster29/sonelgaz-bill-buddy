@@ -11,6 +11,7 @@ export const deliversWhenClosed = false;
 type Shown = { showNotification(title: string, options: { body: string; icon?: string; tag?: string }): Promise<void> };
 type Web = {
   Notification?: { permission: string; requestPermission(): Promise<string>; new (title: string, options: { body: string; icon?: string; tag?: string }): unknown };
+  localStorage?: { getItem(key: string): string | null; setItem(key: string, value: string): void };
   navigator?: { serviceWorker?: { register(url: string): Promise<Shown>; getRegistration(url?: string): Promise<Shown | undefined>; ready: Promise<Shown> } };
 };
 const web = globalThis as unknown as Web;
@@ -49,5 +50,26 @@ export async function showReminderNow(text: string, title: string): Promise<bool
     return true;
   } catch {
     return false;
+  }
+}
+
+// Read from the browser's storage each time, not from this window's memory: another tab or the installed app may
+// have shown the same due reminder a moment ago.
+const SHOWN = "mfs.reminder.shown";
+
+/** The last time this browser showed the reminder, in ms; 0 when it never did. */
+export function lastShownAt(): number {
+  try {
+    return Number(web.localStorage?.getItem(SHOWN)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function markShown(at: number) {
+  try {
+    web.localStorage?.setItem(SHOWN, String(at));
+  } catch {
+    // Private mode: this window still moves its own date, so it does not repeat itself.
   }
 }

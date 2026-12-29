@@ -5,8 +5,8 @@ import { Card, QuietButton, Segmented, T } from "@/components/app/ui";
 import { Toggle } from "@/components/native";
 import { useToast } from "@/components/ui/Toast";
 import { useI18n } from "@/lib/app/i18n";
-import { askReminderAccess, deliversWhenClosed, meterNotifications, showReminderNow, type ReminderAccess } from "@/lib/app/reminder-notify";
-import { firstDue, isDue, nextAfter, REMINDER_DEFAULT_MONTHS, upcoming, type ReminderMonths } from "@/lib/app/reminders";
+import { askReminderAccess, deliversWhenClosed, lastShownAt, markShown, meterNotifications, showReminderNow, type ReminderAccess } from "@/lib/app/reminder-notify";
+import { firstDue, onOpening, REMINDER_DEFAULT_MONTHS, upcoming, type ReminderMonths } from "@/lib/app/reminders";
 import { getState, setState, useAppState } from "@/lib/app/store";
 
 const APP_NAME = "Facture DZ — Élec & Gaz";
@@ -26,14 +26,17 @@ export function ReminderSync() {
   latest.current = { text, toast };
   useEffect(() => {
     const check = async () => {
-      const current = getState().reminder;
       const now = Date.now();
-      if (!current || !isDue(current, now)) return;
+      const due = onOpening(getState().reminder, now, { systemDelivers: deliversWhenClosed, shownAt: lastShownAt() });
+      if (!due) return;
       // Moved first, so a second opening never shows the same reminder twice.
-      setState({ reminder: { ...current, nextAt: nextAfter(current.nextAt, current.months, now) } });
+      setState({ reminder: due.moved });
+      // Already shown for this date: by the phone at its date, or by another window of the app.
+      if (!due.show) return;
+      markShown(now);
       const shown = await showReminderNow(latest.current.text, APP_NAME);
-      // The phone delivered it at its date; a browser that cannot notify gets the reminder inside the app.
-      if (!shown && !deliversWhenClosed) latest.current.toast.show({ message: latest.current.text });
+      // A browser that cannot notify gets the reminder inside the app.
+      if (!shown) latest.current.toast.show({ message: latest.current.text });
     };
     check();
     const sub = PhoneState.addEventListener("change", (s) => {
