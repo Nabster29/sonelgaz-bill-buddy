@@ -71,3 +71,11 @@ test("the next bill takes the same quarter of earlier years", () => {
   expect(more[0].kwh).toBe(450);
   expect(more[0].amount).toBeCloseTo(computeBill({ kwh: 450, th: 5500, fixedDuty: 200, housingTax: 200, cash: true }).total, 6);
 });
+
+test("only a service whose every bill passes the limit is flagged always, the others keep the saving advice", () => {
+  const all = tierAlerts([water("T1 2025", 30, 800), water("T2 2025", 26, 700)]);
+  expect(all[0].always).toBe(true);
+  const some = tierAlerts([water("T1 2025", 30, 800), water("T2 2025", 26, 700), water("T3 2025", 20, 500)]);
+  expect(some[0].always).toBe(false);
+  expect(some[0].saving).toBeGreaterThan(0);
+});

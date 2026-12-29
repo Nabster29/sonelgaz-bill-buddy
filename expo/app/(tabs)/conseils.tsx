@@ -15,6 +15,7 @@ import { useThemeColors } from "@/lib/theme";
 
 const NAME: Record<ServiceKey, StringKey> = { elec: "electricity", gas: "gas", water: "water" };
 const UNIT: Record<ServiceKey, StringKey> = { elec: "kwh", gas: "th", water: "m3" };
+const ALWAYS: Record<ServiceKey, StringKey> = { elec: "adviceTierAlwaysElec", gas: "adviceTierAlwaysGas", water: "adviceTierAlwaysWater" };
 const ICON = { elec: "bolt.fill", gas: "flame.fill", water: "drop.fill" } as const;
 const TEXT: Record<ServiceKey, string> = { elec: "text-elec", gas: "text-gas", water: "text-water" };
 
@@ -149,7 +150,11 @@ export default function AdviceScreen() {
             <T className="text-[13px] text-muted-foreground">
               {t("adviceTierOver", { k: alert.times, c: alert.count, l: num(alert.limit), u: t(UNIT[alert.service]) })}
             </T>
-            <T className="text-[15px] font-semibold">{t("adviceTierSave", { l: num(alert.limit), u: t(UNIT[alert.service]), a: num(alert.saving) })}</T>
+            <T className="text-[15px] font-semibold">
+              {alert.always
+                ? t(ALWAYS[alert.service])
+                : t("adviceTierSave", { l: num(alert.limit), u: t(UNIT[alert.service]), a: num(alert.saving) })}
+            </T>
           </ServiceRow>
         ))}
       </Advice>

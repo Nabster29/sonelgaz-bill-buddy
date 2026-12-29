@@ -112,7 +112,8 @@ export function peaks(bills: readonly InsightBill[]): Peak[] {
   return result;
 }
 
-export type TierAlert = { service: ServiceKey; times: number; count: number; limit: number; saving: number };
+/** `always`: every bill is over the limit, so "stay under it" is unrealistic and the screen gives a realistic message instead of the saving. */
+export type TierAlert = { service: ServiceKey; times: number; count: number; limit: number; saving: number; always: boolean };
 
 /** What staying at the limit would have saved on one bill, by the owner's rules, stamp left out. */
 function savingAtLimit(service: ServiceKey, b: InsightBill): number {
@@ -128,7 +129,7 @@ export function tierAlerts(bills: readonly InsightBill[]): TierAlert[] {
     const own = billsOf(bills, service);
     const over = own.filter((b) => usage(service)(b) > DEAR_LIMIT[service]);
     if (over.length < 2 || over.length * 2 < own.length) return [];
-    return [{ service, times: over.length, count: own.length, limit: DEAR_LIMIT[service], saving: mean(over.map((b) => savingAtLimit(service, b))) }];
+    return [{ service, times: over.length, count: own.length, limit: DEAR_LIMIT[service], always: over.length === own.length, saving: mean(over.map((b) => savingAtLimit(service, b))) }];
   });
 }
 
