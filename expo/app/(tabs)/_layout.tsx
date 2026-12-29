@@ -24,7 +24,8 @@ export default function TabsLayout() {
           </NativeTabs.Trigger>
         ))}
       </NativeTabs>
-      <PinnedAdBand above={TAB_BAR} />
+      {/* Android content ends at its tab bar: the ground behind the band hides rows passing around it. iOS content runs under its glass bar. */}
+      <PinnedAdBand above={TAB_BAR} backed={Platform.OS === "android"} />
     </View>
   );
 }

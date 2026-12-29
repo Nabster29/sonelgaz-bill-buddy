@@ -50,9 +50,10 @@ export function PinnedAdBand({ above = 0, backed = false }: { above?: number; ba
         position: "absolute",
         left: 0,
         right: 0,
-        bottom: 0,
+        // Stops at the top of whatever stands under it, so its backing never paints over a tab bar.
+        bottom: above > 0 ? insets.bottom + above : 0,
         paddingTop: AD_GAP,
-        paddingBottom: insets.bottom + above + AD_GAP,
+        paddingBottom: above > 0 ? AD_GAP : insets.bottom + AD_GAP,
         paddingHorizontal: space.margin,
         backgroundColor: backed ? c.background : undefined,
       }}
