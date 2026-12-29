@@ -6,6 +6,7 @@ import { Pressable, Text, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { AD_CLEARANCE, AD_GAP, AdBand } from "@/components/app/AdBand";
 import { useReduceMotion } from "@/lib/motion";
 import { useThemeColors } from "@/lib/theme";
 import { useToastClearance } from "@/lib/toast-clearance";
@@ -17,7 +18,8 @@ const BAR_GAP = 16;
 
 /** Bottom space a tab screen's scroll content needs to clear the floating tab bar in Quick view. */
 export function useTabBarClearance(): number {
-  return BAR_HEIGHT + BAR_GAP * 2 + useSafeAreaInsets().bottom;
+  // The advertising band stands on the bar, so content clears both.
+  return BAR_HEIGHT + BAR_GAP * 2 + AD_CLEARANCE + useSafeAreaInsets().bottom;
 }
 
 /** The icon of the tab that was just chosen bounces up to size. */
@@ -50,7 +52,7 @@ export function FloatingTabBar({
 }: BottomTabBarProps & { action?: TabAction }) {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
-  useToastClearance(BAR_HEIGHT + BAR_GAP);
+  useToastClearance(BAR_HEIGHT + BAR_GAP + AD_CLEARANCE);
   // Soft neumorphic capsule: the ground's own color, lifted by a light and a dark shadow.
   const glass = {
     backgroundColor: colors.card,
@@ -76,7 +78,7 @@ export function FloatingTabBar({
             left: 0,
             right: 0,
             bottom: 0,
-            height: BAR_HEIGHT + BAR_GAP * 2 + insets.bottom + 28,
+            height: BAR_HEIGHT + BAR_GAP * 2 + AD_CLEARANCE + insets.bottom + 28,
             backgroundImage: `linear-gradient(to bottom, transparent, ${colors.background} 62%)`,
           } as object
         }
@@ -90,8 +92,10 @@ export function FloatingTabBar({
           bottom: BAR_GAP + insets.bottom,
           alignItems: "center",
           paddingHorizontal: 20,
+          gap: AD_GAP,
         }}
       >
+        <AdBand />
         <View
           style={{
             flexDirection: "row",

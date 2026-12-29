@@ -34,6 +34,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from "react-native-svg";
 
+import { AD_CLEARANCE, PinnedAdBand } from "@/components/app/AdBand";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { formatAmount } from "@/lib/app/billing";
 import { useI18n } from "@/lib/app/i18n";
@@ -587,7 +588,8 @@ export function Screen({ children, tab = true }: { children: ReactNode; tab?: bo
   const { rtl } = useI18n();
   // iOS insets a tab's scroll view itself; Android and the web preview need the status bar added.
   const top = tab && Platform.OS !== "ios" ? insets.top + space.item : space.item;
-  const bottom = tab ? (Platform.OS === "web" ? clearance : space.group) : insets.bottom + space.group;
+  // The advertising band is pinned over the bottom of every screen: content ends above it.
+  const bottom = tab ? (Platform.OS === "web" ? clearance : space.group + clearance) : insets.bottom + space.group + AD_CLEARANCE;
   const motion = useScreenMotion();
   // Tabs rise into place when opened; pushed screens keep the system's own transition.
   const Enter = tab ? TabEnter : Fragment;
@@ -610,6 +612,7 @@ export function Screen({ children, tab = true }: { children: ReactNode; tab?: bo
         {children}
       </ScrollView>
       </Enter>
+      {tab ? null : <PinnedAdBand backed />}
     </KeyboardAvoidingView>
     </ScreenMotionContext.Provider>
   );

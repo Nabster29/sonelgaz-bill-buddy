@@ -313,7 +313,7 @@ export default function HistoryScreen() {
           {
             paddingHorizontal: space.margin,
             paddingTop: Platform.OS === "ios" ? space.item : insets.top + space.item,
-            paddingBottom: Platform.OS === "web" ? clearance : space.group,
+            paddingBottom: Platform.OS === "web" ? clearance : space.group + clearance,
             direction: rtl ? "rtl" : "ltr",
           },
         ]}
