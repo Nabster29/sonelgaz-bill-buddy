@@ -31,6 +31,9 @@ const soft = {
   // Color is used sparingly. Text-grade blue (electricity) and orange (gas, warnings); the brighter values fill shapes.
   elec: "#2563eb",
   gas: "#b45309",
+  // Blue-cyan for water.
+  water: "#0e7490",
+  waterBright: "#06b6d4",
   warn: "#b45309",
   elecBright: "#3b82f6",
   gasBright: "#f59e0b",
@@ -39,6 +42,8 @@ const soft = {
   edge: "rgba(255,255,255,0.6)",
   gradElec: ["#60a5fa", "#3b82f6"],
   gradGas: ["#fbbf24", "#f59e0b"],
+  gradWater: ["#22d3ee", "#06b6d4"],
+  gradWaterSoft: ["#a5f3fc", "#67e8f9"],
   gradButton: ["#3b82f6", "#2563eb"],
   shadowRaised: "-6px -6px 14px rgba(255,255,255,0.85), 6px 6px 14px rgba(166,180,200,0.45)",
   shadowSmall: "-3px -3px 7px rgba(255,255,255,0.85), 3px 3px 7px rgba(166,180,200,0.45)",

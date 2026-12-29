@@ -26,7 +26,7 @@ const fr: [string, string[]][] = [
     "L'application avec un compte",
     [
       "Votre adresse e-mail et votre mot de passe servent à vous connecter. Le mot de passe n'est jamais conservé en clair.",
-      "Vos factures (période, kWh, thermies, montant) et votre profil (nom, numéro de client, téléphone, e-mail de contact) sont enregistrés en ligne pour vous suivre sur vos autres téléphones. Vous seul y avez accès. La langue et le code PIN ne quittent jamais le téléphone.",
+      "Vos factures (période, kWh, thermies, m³ d'eau, montant) et votre profil (nom, numéro de client, téléphone, e-mail de contact) sont enregistrés en ligne pour vous suivre sur vos autres téléphones. Vous seul y avez accès. La langue et le code PIN ne quittent jamais le téléphone.",
     ],
   ],
   [
@@ -63,7 +63,7 @@ const ar: [string, string[]][] = [
     "التطبيق مع حساب",
     [
       "يُستعمل بريدك الإلكتروني وكلمة المرور لتسجيل الدخول. لا تُحفظ كلمة المرور بشكل مقروء أبدًا.",
-      "تُحفظ فواتيرك (الفترة، كيلوواط ساعة، الثيرمي، المبلغ) وملفك (الاسم، رقم الزبون، الهاتف، بريد الاتصال) على الإنترنت لتجدها على هواتفك الأخرى. أنت وحدك من يصل إليها. اللغة والرمز السري لا يغادران الهاتف أبدًا.",
+      "تُحفظ فواتيرك (الفترة، كيلوواط ساعة، الثيرمي، أمتار الماء المكعبة، المبلغ) وملفك (الاسم، رقم الزبون، الهاتف، بريد الاتصال) على الإنترنت لتجدها على هواتفك الأخرى. أنت وحدك من يصل إليها. اللغة والرمز السري لا يغادران الهاتف أبدًا.",
     ],
   ],
   [

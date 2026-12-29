@@ -8,6 +8,13 @@
       "when": 1798490933272,
       "tag": "0000_create_profiles_and_bills_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798538891317,
+      "tag": "0001_add_water_to_bills",
+      "breakpoints": true
     }
   ]
 }

@@ -68,3 +68,37 @@ test("an appliance's tier follows its own monthly energy", () => {
   expect(applianceTier(100, 24)).toBe(1); // 72 kWh a month
   expect(applianceTier(1500, 6)).toBe(2); // 270 kWh a month
 });
+
+import { computeWaterBill, m3FromIndex } from "./billing";
+
+test("water index readings convert to m3", () => {
+  expect(m3FromIndex(1250, 1290)).toBe(40);
+  expect(m3FromIndex(1290, 1250)).toBe(0);
+});
+
+test("20 m3 of water stay in tier 1", () => {
+  const bill = computeWaterBill({ m3: 20, cash: false });
+  expect(bill.parts).toEqual([20, 0]);
+  expect(bill.water).toBeCloseTo(126, 6); // 20 x 6,30
+  expect(bill.sanitation).toBeCloseTo(47, 6); // 20 x 2,35
+  expect(bill.vat).toBeCloseTo((126 + 47 + 240 + 60) * 0.09, 6);
+  expect(bill.management).toBe(60); // 3 DA per m3
+  expect(bill.quality).toBeCloseTo(5.04, 6); // 4 % of 126
+  expect(bill.saving).toBeCloseTo(5.04, 6);
+  expect(bill.stamp).toBe(0);
+  expect(bill.total).toBeCloseTo(473 + 42.57 + 60 + 10.08, 6);
+});
+
+test("40 m3 of water: 25 m3 in tier 1 and 15 m3 in tier 2, with the stamp when paid in cash", () => {
+  const bill = computeWaterBill({ m3: 40, cash: true });
+  expect(bill.parts).toEqual([25, 15]);
+  expect(bill.water).toBeCloseTo(25 * 6.3 + 15 * 20.48, 6); // 464,70
+  expect(bill.sanitation).toBeCloseTo(25 * 2.35 + 15 * 7.64, 6); // 173,35
+  expect(bill.vat).toBeCloseTo(84.4245, 4);
+  expect(bill.management).toBe(120);
+  expect(bill.quality).toBeCloseTo(18.588, 4);
+  expect(bill.saving).toBeCloseTo(18.588, 4);
+  expect(bill.net).toBeCloseTo(1179.6505, 4);
+  expect(bill.stamp).toBe(12);
+  expect(bill.total).toBeCloseTo(1191.6505, 4);
+});

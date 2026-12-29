@@ -22,6 +22,7 @@ export type Database = {
           id: string
           kwh: number
           label: string
+          m3: number | null
           th: number
           updated_at: string
           user_id: string
@@ -34,6 +35,7 @@ export type Database = {
           id: string
           kwh?: number
           label?: string
+          m3?: number | null
           th?: number
           updated_at?: string
           user_id: string
@@ -45,6 +47,7 @@ export type Database = {
           id?: string
           kwh?: number
           label?: string
+          m3?: number | null
           th?: number
           updated_at?: string
           user_id?: string

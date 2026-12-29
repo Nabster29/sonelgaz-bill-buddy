@@ -39,11 +39,11 @@ export const Route = createFileRoute("/api/public/sync")({
           }
 
           const readBills = async () => {
-            const rows: { id: string; label: string; kwh: number; th: number; amount: number; deleted: boolean; updated_at: string }[] = [];
+            const rows: { id: string; label: string; kwh: number; th: number; amount: number; m3: number | null; deleted: boolean; updated_at: string }[] = [];
             for (let from = 0; ; from += PAGE) {
               const { data, error } = await supabase
                 .from("bills")
-                .select("id, label, kwh, th, amount, deleted, updated_at")
+                .select("id, label, kwh, th, amount, m3, deleted, updated_at")
                 .eq("user_id", userId)
                 .order("id")
                 .range(from, from + PAGE - 1);
@@ -69,6 +69,7 @@ export const Route = createFileRoute("/api/public/sync")({
                 kwh: bill.kwh,
                 th: bill.th,
                 amount: bill.amount,
+                m3: bill.m3 ?? null,
                 deleted: bill.deleted,
                 updated_at: bill.updatedAt,
               })),
@@ -98,6 +99,7 @@ export const Route = createFileRoute("/api/public/sync")({
               kwh: row.kwh,
               th: row.th,
               amount: row.amount,
+              ...(row.m3 === null ? {} : { m3: row.m3 }),
               deleted: row.deleted,
               updatedAt: new Date(row.updated_at).toISOString(),
             })),

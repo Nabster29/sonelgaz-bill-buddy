@@ -4,7 +4,10 @@ import { useSyncExternalStore } from "react";
 export type Lang = "fr" | "ar";
 export type Profile = { name: string; clientNo: string; phone: string; email: string };
 /** `updatedAt` is when this phone last changed the bill, in ms; bills from before syncing have none. */
-export type SavedBill = { id: string; label: string; kwh: number; th: number; amount: number; sample?: boolean; updatedAt?: number };
+/** A water bill carries `m3` (and no kWh or Th); an electricity and gas bill has no `m3`. */
+export type SavedBill = { id: string; label: string; kwh: number; th: number; amount: number; m3?: number; sample?: boolean; updatedAt?: number };
+
+export const isWaterBill = (bill: { m3?: number | null }) => typeof bill.m3 === "number";
 
 export type AppState = {
   lang: Lang;

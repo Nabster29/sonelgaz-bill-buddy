@@ -31,6 +31,7 @@ export interface SyncDataInput {
     kwh: number;
     th: number;
     amount: number;
+    m3?: number;
     deleted: boolean;
     updatedAt: string;
   }[];
@@ -52,6 +53,7 @@ export interface SyncDataOutput {
     kwh: number;
     th: number;
     amount: number;
+    m3?: number;
     deleted: boolean;
     updatedAt: string;
   }[];

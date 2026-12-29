@@ -1,8 +1,8 @@
 // How a phone's bills and profile are merged with the account's. No React Native imports: covered by sync-merge.test.ts.
 
-export type BillRecord = { id: string; label: string; kwh: number; th: number; amount: number; deleted: boolean; updatedAt: number };
+export type BillRecord = { id: string; label: string; kwh: number; th: number; amount: number; m3?: number; deleted: boolean; updatedAt: number };
 export type ProfileRecord = { name: string; clientNo: string; phone: string; email: string; updatedAt: number };
-type LocalBill = { id: string; label: string; kwh: number; th: number; amount: number; updatedAt?: number };
+type LocalBill = { id: string; label: string; kwh: number; th: number; amount: number; m3?: number; updatedAt?: number };
 
 /** Per bill, the more recent change wins, a deletion included; on a tie the first list wins. */
 export function mergeBills(first: BillRecord[], second: BillRecord[]): BillRecord[] {
@@ -22,11 +22,21 @@ export function mergeProfile(first: ProfileRecord, second: ProfileRecord): Profi
 
 /** The phone's history plus the traces of its deleted bills, as records to merge. */
 export function toRecords(history: LocalBill[], removed: Record<string, number>): BillRecord[] {
-  const kept = history.map((b) => ({ id: b.id, label: b.label, kwh: b.kwh, th: b.th, amount: b.amount, deleted: false, updatedAt: b.updatedAt ?? 0 }));
+  const kept = history.map((b): BillRecord => ({
+    id: b.id,
+    label: b.label,
+    kwh: b.kwh,
+    th: b.th,
+    amount: b.amount,
+    // Only a water bill carries its m³.
+    ...(typeof b.m3 === "number" ? { m3: b.m3 } : {}),
+    deleted: false,
+    updatedAt: b.updatedAt ?? 0,
+  }));
   const ids = new Set(kept.map((b) => b.id));
   const gone = Object.entries(removed)
     .filter(([id]) => !ids.has(id))
-    .map(([id, at]) => ({ id, label: "", kwh: 0, th: 0, amount: 0, deleted: true, updatedAt: at }));
+    .map(([id, at]): BillRecord => ({ id, label: "", kwh: 0, th: 0, amount: 0, deleted: true, updatedAt: at }));
   return [...kept, ...gone];
 }
 

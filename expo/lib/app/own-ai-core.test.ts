@@ -82,3 +82,10 @@ describe("own AI", () => {
     expect(reading.th).toBe(6138);
   });
 });
+
+import { waterFrom } from "./own-ai-core";
+
+test("a water bill answer gives the m3, the printed total and the period", () => {
+  expect(waterFrom('```json\n{"m3": 40, "printedTotal": 1191.65, "period": "T1 2026"}\n```')).toEqual({ m3: 40, printedTotal: 1191.65, period: "T1 2026" });
+  expect(waterFrom("no figures")).toEqual({ m3: null, printedTotal: null, period: null });
+});

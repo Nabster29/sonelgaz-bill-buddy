@@ -285,7 +285,7 @@ export function Well({ children, style, className }: { children: ReactNode; styl
 }
 
 /** A soft raised rounded square holding one symbol; the symbol alone carries the color. */
-export function IconTile({ icon, kind = "elec", size = 44 }: { icon: Icon; kind?: "elec" | "gas" | "plain"; size?: number }) {
+export function IconTile({ icon, kind = "elec", size = 44 }: { icon: Icon; kind?: "elec" | "gas" | "water" | "plain"; size?: number }) {
   const c = useThemeColors();
   return (
     <View
@@ -301,7 +301,7 @@ export function IconTile({ icon, kind = "elec", size = 44 }: { icon: Icon; kind?
         borderColor: c.edge,
       }}
     >
-      <SymbolView {...symbolProps(icon)} size={Math.round(size * 0.5)} tintColor={kind === "gas" ? c.gasBright : kind === "plain" ? c.foreground : c.elecBright} />
+      <SymbolView {...symbolProps(icon)} size={Math.round(size * 0.5)} tintColor={kind === "gas" ? c.gasBright : kind === "water" ? c.waterBright : kind === "plain" ? c.foreground : c.elecBright} />
     </View>
   );
 }
@@ -635,16 +635,17 @@ function BarFill({ share, colors }: { share: number; colors: readonly [string, s
   );
 }
 
-/** The three price tiers as one bar: each segment fills, growing to its level, as consumption passes through it. */
-export function TierBar({ parts, limits, kind, label }: { parts: number[]; limits: number[]; kind: "elec" | "gas"; label: string }) {
+/** The price tiers as one bar: each segment fills, growing to its level, as consumption passes through it. */
+export function TierBar({ parts, limits, kind, label }: { parts: number[]; limits: number[]; kind: "elec" | "gas" | "water"; label: string }) {
   const c = useThemeColors();
-  const colors = kind === "elec" ? c.gradElec : c.gradGas;
-  const widths = [limits[0], limits[1] - limits[0], limits[1] - limits[0]];
+  const colors = kind === "elec" ? c.gradElec : kind === "gas" ? c.gradGas : c.gradWater;
+  // A tier with no upper limit is drawn as wide as the one before it.
+  const widths = parts.map((_, i) => (i === 0 ? limits[0] : limits[Math.min(i, limits.length - 1)] - limits[Math.min(i, limits.length - 1) - 1]));
   return (
     <View accessible accessibilityLabel={label} className="flex-row gap-inline">
       {parts.map((part, i) => (
         <View key={i} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: c.track, overflow: "hidden" }}>
-          <BarFill share={i === 2 ? Math.min(1, part / widths[2]) : part / widths[i]} colors={colors} />
+          <BarFill share={Math.min(1, part / widths[i])} colors={colors} />
         </View>
       ))}
     </View>
@@ -687,7 +688,7 @@ function GaugeArc({ share, paint, mid, r, stroke, amount }: { share: number; pai
  * The total as a ring: the blue arc is electricity's share of the bill, the orange arc is gas's,
  * and the empty part of the track is the subscription, taxes and duties. Its children sit on a raised disc inside.
  */
-export function Gauge({ elec, gas, amount, label, children, size = 240 }: { elec: number; gas: number; /** The figure shown inside: the ring fills again whenever it changes. */ amount?: number; label: string; children: ReactNode; size?: number }) {
+export function Gauge({ elec, gas, water, amount, label, children, size = 240 }: { elec: number; gas: number; /** Water bill: the first share is drawn in cyan (drinking water), the second in pale cyan (sanitation). */ water?: boolean; /** The figure shown inside: the ring fills again whenever it changes. */ amount?: number; label: string; children: ReactNode; size?: number }) {
   const c = useThemeColors();
   const stroke = 14;
   const mid = size / 2;
@@ -708,10 +709,18 @@ export function Gauge({ elec, gas, amount, label, children, size = 240 }: { elec
             <Stop offset="0" stopColor={c.gradGas[0]} />
             <Stop offset="1" stopColor={c.gradGas[1]} />
           </SvgGradient>
+          <SvgGradient id="gaugeWater" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={c.gradWater[0]} />
+            <Stop offset="1" stopColor={c.gradWater[1]} />
+          </SvgGradient>
+          <SvgGradient id="gaugeWaterSoft" x1="1" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={c.gradWaterSoft[0]} />
+            <Stop offset="1" stopColor={c.gradWaterSoft[1]} />
+          </SvgGradient>
         </Defs>
         <Circle cx={mid} cy={mid} r={r} fill="none" stroke={c.track} strokeWidth={stroke} />
-        <GaugeArc share={both} paint="url(#gaugeGas)" mid={mid} r={r} stroke={stroke} amount={amount} />
-        <GaugeArc share={e} paint="url(#gaugeElec)" mid={mid} r={r} stroke={stroke} amount={amount} />
+        <GaugeArc share={both} paint={water ? "url(#gaugeWaterSoft)" : "url(#gaugeGas)"} mid={mid} r={r} stroke={stroke} amount={amount} />
+        <GaugeArc share={e} paint={water ? "url(#gaugeWater)" : "url(#gaugeElec)"} mid={mid} r={r} stroke={stroke} amount={amount} />
       </Svg>
       <View
         style={{

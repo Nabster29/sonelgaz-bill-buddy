@@ -1,6 +1,8 @@
 // Sonelgaz tariff rules. These figures come from the app owner and must not be changed.
 
 export type Tier = { upTo: number; price: number; vat: number };
+/** Where a tier ends; all that splitting a consumption over tiers needs. */
+export type Step = { upTo: number };
 
 /** Electricity, in kWh per quarter. */
 export const ELEC_TIERS: readonly Tier[] = [
@@ -25,7 +27,7 @@ export const DEFAULT_PCS = 9;
 const positive = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0);
 
 /** How much of `quantity` falls in each tier. */
-export function splitTiers(quantity: number, tiers: readonly Tier[]): number[] {
+export function splitTiers(quantity: number, tiers: readonly Step[]): number[] {
   const q = positive(quantity);
   let from = 0;
   return tiers.map((tier) => {
@@ -36,7 +38,7 @@ export function splitTiers(quantity: number, tiers: readonly Tier[]): number[] {
 }
 
 /** 0, 1 or 2: the tier the next unit would be billed in. */
-export function tierIndex(quantity: number, tiers: readonly Tier[]): number {
+export function tierIndex(quantity: number, tiers: readonly Step[]): number {
   const q = positive(quantity);
   const i = tiers.findIndex((tier) => q < tier.upTo);
   return i < 0 ? tiers.length - 1 : i;
@@ -114,6 +116,79 @@ export function computeBill({ kwh, th, fixedDuty, housingTax, cash }: BillInput)
   };
 }
 
+// Water (ADE) rules. These figures come from the app owner and must not be changed.
+
+export type WaterTier = { upTo: number; water: number; sanitation: number };
+
+/**
+ * Water, in m³ per bill: tier 1 up to 25 m³, tier 2 from 26 m³.
+ * The owner's tier 2 ends at 55 m³ and no dearer tier was given: above it the tier 2 price still applies.
+ */
+export const WATER_TIERS: readonly WaterTier[] = [
+  { upTo: 25, water: 6.3, sanitation: 2.35 },
+  { upTo: Infinity, water: 20.48, sanitation: 7.64 },
+];
+/** Where the owner's tier 2 ends. */
+export const WATER_TIER2_END = 55;
+export const WATER_SUBSCRIPTION = 240;
+export const SANITATION_SUBSCRIPTION = 60;
+export const WATER_VAT = 0.09;
+export const WATER_MANAGEMENT_PER_M3 = 3;
+export const WATER_QUALITY_RATE = 0.04;
+export const WATER_SAVING_RATE = 0.04;
+
+export function m3FromIndex(oldIndex: number, newIndex: number): number {
+  return positive(newIndex - oldIndex);
+}
+
+export type WaterBill = {
+  parts: number[];
+  waterAmounts: number[];
+  sanitationAmounts: number[];
+  water: number;
+  sanitation: number;
+  waterSubscription: number;
+  sanitationSubscription: number;
+  vat: number;
+  management: number;
+  quality: number;
+  saving: number;
+  net: number;
+  stamp: number;
+  total: number;
+};
+
+export function computeWaterBill({ m3, cash }: { m3: number; cash: boolean }): WaterBill {
+  const parts = splitTiers(m3, WATER_TIERS);
+  const waterAmounts = parts.map((q, i) => q * WATER_TIERS[i].water);
+  const sanitationAmounts = parts.map((q, i) => q * WATER_TIERS[i].sanitation);
+  const water = sum(waterAmounts);
+  const sanitation = sum(sanitationAmounts);
+  const vat = (water + sanitation + WATER_SUBSCRIPTION + SANITATION_SUBSCRIPTION) * WATER_VAT;
+  const management = positive(m3) * WATER_MANAGEMENT_PER_M3;
+  const quality = water * WATER_QUALITY_RATE;
+  const saving = water * WATER_SAVING_RATE;
+  const net = water + sanitation + WATER_SUBSCRIPTION + SANITATION_SUBSCRIPTION + vat + management + quality + saving;
+  // Cash only: one dinar per started hundred dinars, as on the electricity bill.
+  const stamp = cash ? Math.ceil(net / 100) : 0;
+  return {
+    parts,
+    waterAmounts,
+    sanitationAmounts,
+    water,
+    sanitation,
+    waterSubscription: WATER_SUBSCRIPTION,
+    sanitationSubscription: SANITATION_SUBSCRIPTION,
+    vat,
+    management,
+    quality,
+    saving,
+    net,
+    stamp,
+    total: net + stamp,
+  };
+}
+
 const DAY = 86_400_000;
 
 export function daysBetween(from: Date, to: Date): number {
@@ -131,7 +206,7 @@ export function projectConsumption(consumed: number, daysElapsed: number, daysTo
 export type TierWarning = { kind: "none" } | { kind: "near"; nextTier: number; remaining: number } | { kind: "top" };
 
 /** Warns when the projection is within 20% of the next, dearer tier, or already in the dearest one. */
-export function tierWarning(quantity: number, tiers: readonly Tier[]): TierWarning {
+export function tierWarning(quantity: number, tiers: readonly Step[]): TierWarning {
   const i = tierIndex(quantity, tiers);
   if (i === tiers.length - 1) return { kind: "top" };
   const limit = tiers[i].upTo;

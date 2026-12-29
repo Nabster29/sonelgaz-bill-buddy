@@ -3,6 +3,8 @@ import { View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { Card, CountUp, Field, Gauge, IconTile, Line, PrimaryButton, Screen, Segmented, Stagger, T, TierBar, TopBar } from "@/components/app/ui";
+import { ServiceSwitch } from "@/components/app/ServiceSwitch";
+import { useWaterForm, WaterCalc } from "@/components/app/WaterCalc";
 import { Toggle } from "@/components/native";
 import { useToast } from "@/components/ui/Toast";
 import {
@@ -19,6 +21,7 @@ import {
   thFromIndex,
 } from "@/lib/app/billing";
 import { useI18n } from "@/lib/app/i18n";
+import { useService } from "@/lib/app/service";
 import { addBill, currentQuarterLabel, removeBill } from "@/lib/app/store";
 import { success } from "@/lib/haptics";
 import { useEntrance } from "@/lib/motion";
@@ -32,6 +35,8 @@ export default function CalcScreen() {
   const { t } = useI18n();
   const toast = useToast();
   const enter = useEntrance("calc");
+  const service = useService();
+  const water = useWaterForm();
   const [mode, setMode] = useState<Mode>("consumption");
   const [kwhText, setKwhText] = useState("540");
   const [thText, setThText] = useState("6138");
@@ -76,7 +81,12 @@ export default function CalcScreen() {
   return (
     <Screen>
       <TopBar title={t("tabCalc")} />
+      <ServiceSwitch />
 
+      {service === "water" ? (
+        <WaterCalc form={water} />
+      ) : (
+        <>
       <Animated.View entering={enter(0)}>
         <View className="gap-margin">
           <Card style={{ alignItems: "center", paddingVertical: 20 }}>
@@ -224,6 +234,8 @@ export default function CalcScreen() {
         <Field label={t("period")} value={period} onChangeText={setPeriod} keyboard="default" />
         <PrimaryButton label={t("saveBill")} onPress={save} disabled={elecBack || gasBack} />
       </View>
+        </>
+      )}
 
       <T center className="text-[13px] text-muted-foreground">
         {t("independent")}

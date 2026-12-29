@@ -6,6 +6,7 @@ import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, w
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, G, Line as SvgLine, LinearGradient as SvgGradient, Path, Stop } from "react-native-svg";
 
+import { ServiceSwitch } from "@/components/app/ServiceSwitch";
 import { Card, Ground, Press, PrimaryButton, QuietButton, Segmented, T, TabEnter, TopBar } from "@/components/app/ui";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { useToast } from "@/components/ui/Toast";
@@ -13,7 +14,8 @@ import { formatAmount, ltr } from "@/lib/app/billing";
 import { chronological } from "@/lib/app/history-order";
 import { exportCsv, printHtml } from "@/lib/app/export";
 import { useI18n } from "@/lib/app/i18n";
-import { removeBill, restoreHistory, useAppState, type SavedBill } from "@/lib/app/store";
+import { useService, type Service } from "@/lib/app/service";
+import { isWaterBill, removeBill, restoreHistory, useAppState, type SavedBill } from "@/lib/app/store";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
 import { radius, space, useThemeColors } from "@/lib/theme";
@@ -87,7 +89,7 @@ function TrendLine({ pts, color, area, fill, draw, pop }: { pts: Point[]; color:
 }
 
 /** The bills as a curve, oldest first: electricity and gas each against its own highest value, or the amounts in orange. */
-function Trend({ bills, view }: { bills: SavedBill[]; view: View_ }) {
+function Trend({ bills, view, service }: { bills: SavedBill[]; view: View_; service: Service }) {
   const c = useThemeColors();
   const [width, setWidth] = useState(0);
   const n = bills.length;
@@ -100,13 +102,18 @@ function Trend({ bills, view }: { bills: SavedBill[]; view: View_ }) {
     const max = Math.max(1, ...bills.map(pick));
     return bills.map((b, i) => ({ x: x(i), y: CHART_HEIGHT - pad - (pick(b) / max) * (CHART_HEIGHT - pad - top) }));
   };
+  const water = service === "water";
+  // Water keeps its cyan in both views; the electricity and gas amounts stay orange.
+  const accent = water ? c.waterBright : c.gasBright;
   const series =
-    view === "consumption"
+    view === "consumption" && water
+      ? [{ pts: points((b) => b.m3 ?? 0), color: c.waterBright, area: true }]
+      : view === "consumption"
       ? [
           { pts: points((b) => b.kwh), color: c.elecBright, area: false },
           { pts: points((b) => b.th), color: c.gasBright, area: false },
         ]
-      : [{ pts: points((b) => b.amount), color: c.gasBright, area: true }];
+      : [{ pts: points((b) => b.amount), color: accent, area: true }];
   const last = series[series.length - 1].pts[n - 1];
 
   // Plays when the chart first has its width, when the view is switched, when bills change and when the tab is opened.
@@ -122,10 +129,10 @@ function Trend({ bills, view }: { bills: SavedBill[]; view: View_ }) {
     pop.value = withDelay(POP_DELAY, withTiming(1, { duration: POP_MS, easing: POP_EASE }));
   }, [draw, pop, swap]);
   const ready = width > 0;
-  const shape = bills.map((b) => `${b.id}:${b.kwh}:${b.th}:${b.amount}`).join("|");
+  const shape = bills.map((b) => `${b.id}:${b.kwh}:${b.th}:${b.m3 ?? ""}:${b.amount}`).join("|");
   useEffect(() => {
     if (ready) play();
-  }, [ready, view, shape, play]);
+  }, [ready, view, service, shape, play]);
   useFocusEffect(play);
   // The switch between the two views: the chart fades in while sliding a little into place.
   const slide = useAnimatedStyle(() => ({ opacity: swap.value, transform: [{ translateX: (1 - swap.value) * SWAP_SLIDE }] }));
@@ -136,7 +143,7 @@ function Trend({ bills, view }: { bills: SavedBill[]; view: View_ }) {
       className="gap-inline"
       style={{ direction: "ltr" }}
       accessible
-      accessibilityLabel={bills.map((b) => `${b.label}: ${b.kwh} kWh, ${b.th} Th, ${formatAmount(b.amount)} DA`).join(". ")}
+      accessibilityLabel={bills.map((b) => (water ? `${b.label}: ${b.m3 ?? 0} m³, ${formatAmount(b.amount)} DA` : `${b.label}: ${b.kwh} kWh, ${b.th} Th, ${formatAmount(b.amount)} DA`)).join(". ")}
     >
       <View style={{ height: CHART_HEIGHT }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         <Animated.View style={slide}>
@@ -144,15 +151,15 @@ function Trend({ bills, view }: { bills: SavedBill[]; view: View_ }) {
           <Svg width={width} height={CHART_HEIGHT}>
             <Defs>
               <SvgGradient id="trendArea" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={c.gasBright} stopOpacity={0.22} />
-                <Stop offset="1" stopColor={c.gasBright} stopOpacity={0} />
+                <Stop offset="0" stopColor={accent} stopOpacity={0.22} />
+                <Stop offset="1" stopColor={accent} stopOpacity={0} />
               </SvgGradient>
             </Defs>
             {[0.25, 0.5, 0.75].map((share) => (
               <SvgLine key={share} x1={0} x2={width} y1={CHART_HEIGHT * share} y2={CHART_HEIGHT * share} stroke={c.line} strokeWidth={1} />
             ))}
             {series.map((line) => (
-              <TrendLine key={`${view}-${line.color}`} pts={line.pts} color={line.color} area={line.area} fill={c.card} draw={draw} pop={pop} />
+              <TrendLine key={`${service}-${view}-${line.color}`} pts={line.pts} color={line.color} area={line.area} fill={c.card} draw={draw} pop={pop} />
             ))}
           </Svg>
         ) : null}
@@ -160,7 +167,7 @@ function Trend({ bills, view }: { bills: SavedBill[]; view: View_ }) {
         {view === "amounts" && width > 0 ? (
           <View style={{ position: "absolute", right: 0, top: last.y - 26 }}>
             <Animated.View style={tag}>
-              <Text className="text-[12px] font-bold text-gas" style={{ fontVariant: ["tabular-nums"] }}>
+              <Text className={water ? "text-[12px] font-bold text-water" : "text-[12px] font-bold text-gas"} style={{ fontVariant: ["tabular-nums"] }}>
                 {formatAmount(bills[n - 1].amount, 0)} DA
               </Text>
             </Animated.View>
@@ -185,16 +192,21 @@ export default function HistoryScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const saved = useAppState((s) => s.history);
-  const history = useMemo(() => chronological(saved), [saved]);
+  const service = useService();
+  const water = service === "water";
+  // Each service has its own bills, curve and export.
+  const history = useMemo(() => chronological(saved.filter((b) => isWaterBill(b) === water)), [saved, water]);
   const [view, setView] = useState<View_>("consumption");
   const recent = history.slice(-8);
 
   const csv = () =>
-    ["Periode;kWh;Th;Montant DA", ...history.map((b) => `${b.label};${b.kwh};${b.th};${b.amount.toFixed(2).replace(".", ",")}`)].join("\n");
+    water
+      ? ["Periode;m3;Montant DA", ...history.map((b) => `${b.label};${String(b.m3 ?? 0).replace(".", ",")};${b.amount.toFixed(2).replace(".", ",")}`)].join("\n")
+      : ["Periode;kWh;Th;Montant DA", ...history.map((b) => `${b.label};${b.kwh};${b.th};${b.amount.toFixed(2).replace(".", ",")}`)].join("\n");
 
   const html = () =>
-    `<html><head><meta charset="utf-8"><style>body{font-family:-apple-system,Helvetica,Arial,sans-serif;padding:32px;color:#0b2a2c}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{padding:10px 8px;border-bottom:1px solid #d5e3e1;text-align:right}th:first-child,td:first-child{text-align:left}</style></head><body><h1>Facture DZ — Élec &amp; Gaz</h1><table><tr><th>${t("period")}</th><th>kWh</th><th>Th</th><th>DA</th></tr>${history
-      .map((b) => `<tr><td>${b.label}</td><td>${b.kwh}</td><td>${b.th}</td><td>${formatAmount(b.amount)}</td></tr>`)
+    `<html><head><meta charset="utf-8"><style>body{font-family:-apple-system,Helvetica,Arial,sans-serif;padding:32px;color:#0b2a2c}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{padding:10px 8px;border-bottom:1px solid #d5e3e1;text-align:right}th:first-child,td:first-child{text-align:left}</style></head><body><h1>Facture DZ — Élec &amp; Gaz</h1><table><tr><th>${t("period")}</th>${water ? "<th>m³</th>" : "<th>kWh</th><th>Th</th>"}<th>DA</th></tr>${history
+      .map((b) => `<tr><td>${b.label}</td>${water ? `<td>${b.m3 ?? 0}</td>` : `<td>${b.kwh}</td><td>${b.th}</td>`}<td>${formatAmount(b.amount)}</td></tr>`)
       .join("")}</table></body></html>`;
 
   const remove = (bill: SavedBill) => {
@@ -206,6 +218,7 @@ export default function HistoryScreen() {
   const header = (
     <View className="gap-margin" style={{ paddingBottom: space.inset }}>
       <TopBar title={t("tabHistory")} />
+      <ServiceSwitch />
       {history.length > 0 ? (
         <>
           <Card>
@@ -218,8 +231,13 @@ export default function HistoryScreen() {
                 value={view}
                 onChange={setView}
               />
-              <Trend bills={recent} view={view} />
-              {view === "consumption" ? (
+              <Trend bills={recent} view={view} service={service} />
+              {view === "consumption" && water ? (
+                <View className="flex-row items-center gap-inline">
+                  <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.waterBright }} />
+                  <T className="text-[13px] text-muted-foreground">{t("water")}</T>
+                </View>
+              ) : view === "consumption" ? (
                 <View className="flex-row gap-inset">
                   <View className="flex-row items-center gap-inline">
                     <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.elecBright }} />
@@ -238,7 +256,7 @@ export default function HistoryScreen() {
               icon="square.and.arrow.up"
               label={t("exportCsv")}
               onPress={async () => {
-                if (!(await exportCsv(csv(), "factures-elec-gaz"))) toast.show({ message: t("exportFailed") });
+                if (!(await exportCsv(csv(), water ? "factures-eau" : "factures-elec-gaz"))) toast.show({ message: t("exportFailed") });
               }}
             />
             <QuietButton
@@ -268,7 +286,7 @@ export default function HistoryScreen() {
         ListEmptyComponent={
           <View className="items-center gap-inset py-pause">
             <T center className="text-muted-foreground">
-              {t("noBills")}
+              {water ? t("noWaterBills") : t("noBills")}
             </T>
             <PrimaryButton label={t("addFirst")} onPress={() => router.navigate("/")} />
           </View>
@@ -298,6 +316,11 @@ export default function HistoryScreen() {
           >
             <View className="flex-1 gap-[2px]">
               <T className="text-[17px] font-bold">{item.label}</T>
+              {isWaterBill(item) ? (
+                <Text className="text-[13px] font-semibold text-water" style={{ fontVariant: ["tabular-nums"] }}>
+                  {ltr(formatAmount(item.m3 ?? 0, Number.isInteger(item.m3) ? 0 : 2))} {t("m3")}
+                </Text>
+              ) : (
               <View className="flex-row gap-item">
                 <Text className="text-[13px] font-semibold text-elec" style={{ fontVariant: ["tabular-nums"] }}>
                   {ltr(formatAmount(item.kwh, 0))} {t("kwh")}
@@ -306,6 +329,7 @@ export default function HistoryScreen() {
                   {ltr(formatAmount(item.th, 0))} {t("th")}
                 </Text>
               </View>
+              )}
             </View>
             <Text className="text-[17px] font-extrabold text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
               {formatAmount(item.amount)} DA

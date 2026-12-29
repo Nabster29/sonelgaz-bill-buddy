@@ -36,3 +36,16 @@ test("the phone's order is kept and bills from elsewhere follow", () => {
   const merged = mergeBills(local, [bill("n2", 8), bill("n1", 7)]);
   expect(fromRecords(merged, ["s2", "s1"]).history.map((b) => b.id)).toEqual(["s2", "s1", "n1", "n2"]);
 });
+
+test("a water bill keeps its m3 through a sync, and an electricity and gas bill gets none", () => {
+  const records = toRecords(
+    [
+      { id: "w", label: "T1 2026", kwh: 0, th: 0, m3: 40, amount: 1191.65, updatedAt: 3 },
+      { id: "e", label: "T1 2026", kwh: 540, th: 6138, amount: 5541.41, updatedAt: 3 },
+    ],
+    {},
+  );
+  const { history } = fromRecords(mergeBills(records, []), ["w", "e"]);
+  expect(history[0].m3).toBe(40);
+  expect("m3" in history[1]).toBe(false);
+});

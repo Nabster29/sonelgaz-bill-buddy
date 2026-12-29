@@ -25,6 +25,14 @@ Return only a JSON object, with no other text, of this shape:
 - period: the billing quarter as "T1 2026" style text, when it can be read.
 Use null for anything that cannot be read with confidence. Never guess.`;
 
+export const WATER_PROMPT = `You read a photo of a water bill from Algeria (ADE, Algérienne des Eaux, or SEAAL).
+Return only a JSON object, with no other text, of this shape:
+{"m3": number|null, "printedTotal": number|null, "period": string|null}
+- m3: water consumption of the period in cubic metres (new index minus old index).
+- printedTotal: the total amount to pay printed on the bill, in DA, as a number with a dot for decimals.
+- period: the billing quarter as "T1 2026" style text, when it can be read.
+Use null for anything that cannot be read with confidence. Never guess.`;
+
 export const PLATE_PROMPT = `You read a photo of the rating plate or label of a household appliance.
 Return only a JSON object, with no other text, of this shape:
 {"watts": number|null, "name": string|null}
@@ -201,11 +209,17 @@ const numberOrNull = (value: unknown) => (typeof value === "number" && Number.is
 const stringOrNull = (value: unknown) => (typeof value === "string" && value.trim() ? value : null);
 
 export type InvoiceReading = { kwh: number | null; th: number | null; printedTotal: number | null; period: string | null };
+export type WaterReading = { m3: number | null; printedTotal: number | null; period: string | null };
 export type PlateReading = { watts: number | null; name: string | null };
 
 export function invoiceFrom(text: string): InvoiceReading {
   const o = jsonIn(text) ?? {};
   return { kwh: numberOrNull(o["kwh"]), th: numberOrNull(o["th"]), printedTotal: numberOrNull(o["printedTotal"]), period: stringOrNull(o["period"]) };
+}
+
+export function waterFrom(text: string): WaterReading {
+  const o = jsonIn(text) ?? {};
+  return { m3: numberOrNull(o["m3"]), printedTotal: numberOrNull(o["printedTotal"]), period: stringOrNull(o["period"]) };
 }
 
 export function plateFrom(text: string): PlateReading {
@@ -217,6 +231,10 @@ const defaultSend: Fetch = (url, init) => fetch(url, init);
 
 export async function readInvoiceWithOwnAi(config: OwnAi, photo: OwnPhoto, send: Fetch = defaultSend): Promise<InvoiceReading> {
   return invoiceFrom(await ask(config, INVOICE_PROMPT, photo, send));
+}
+
+export async function readWaterInvoiceWithOwnAi(config: OwnAi, photo: OwnPhoto, send: Fetch = defaultSend): Promise<WaterReading> {
+  return waterFrom(await ask(config, WATER_PROMPT, photo, send));
 }
 
 export async function readPlateWithOwnAi(config: OwnAi, photo: OwnPhoto, send: Fetch = defaultSend): Promise<PlateReading> {

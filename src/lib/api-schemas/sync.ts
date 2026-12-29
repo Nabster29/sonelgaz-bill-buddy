@@ -10,6 +10,8 @@ export const SyncBill = z.object({
   kwh: Quantity,
   th: Quantity,
   amount: Quantity,
+  // Water consumption in m³: only a water bill carries it.
+  m3: Quantity.optional(),
   deleted: z.boolean(),
   updatedAt: Stamp,
 });
