@@ -50,6 +50,9 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 // The owner's motion figures: one curve for everything that fills or enters, and a time for each kind of move.
 const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
+// The browser's own "ease" and "ease-out" curves, as in the owner's prototype.
+const CSS_EASE = Easing.bezier(0.25, 0.1, 0.25, 1);
+const CSS_EASE_OUT = Easing.bezier(0, 0, 0.58, 1);
 const RING_MS = 1300;
 const COUNT_MS = 1200;
 const BAR_MS = 1100;
@@ -57,7 +60,7 @@ const PRESS_MS = 120;
 const RIPPLE_MS = 600;
 const TAB_MS = 400;
 const TAB_RISE = 14;
-const LINE_MS = 420;
+const LINE_MS = 500;
 const LINE_SLIDE = 8;
 const LINE_FIRST_MS = 50;
 const LINE_STEP_MS = 70;
@@ -157,7 +160,7 @@ function StaggerItem({ children, index, shown, still, from }: { children: ReactN
   const progress = useSharedValue(still ? 1 : 0);
   useEffect(() => {
     if (still) progress.value = 1;
-    else if (shown) progress.value = withDelay(LINE_FIRST_MS + index * LINE_STEP_MS, withTiming(1, { duration: LINE_MS, easing: EASE }));
+    else if (shown) progress.value = withDelay(LINE_FIRST_MS + index * LINE_STEP_MS, withTiming(1, { duration: LINE_MS, easing: CSS_EASE }));
     else {
       cancelAnimation(progress);
       progress.value = 0;
@@ -174,13 +177,13 @@ function usePressFeel() {
   const reduce = useReduceMotion();
   const onPressIn = () => {
     since.current = Date.now();
-    pressed.value = withTiming(1, { duration: PRESS_MS, easing: Easing.out(Easing.quad) });
+    pressed.value = withTiming(1, { duration: PRESS_MS, easing: CSS_EASE });
   };
   const onPressOut = () => {
     const left = Math.max(0, PRESS_MS - (Date.now() - since.current));
     const back = reduce ? withTiming(0, { duration: PRESS_MS }) : withSpring(0, RELEASE);
     // A quick tap still sinks all the way before it springs back.
-    pressed.value = left > 0 ? withSequence(withTiming(1, { duration: left, easing: Easing.out(Easing.quad) }), back) : back;
+    pressed.value = left > 0 ? withSequence(withTiming(1, { duration: left, easing: CSS_EASE }), back) : back;
   };
   return { pressed, onPressIn, onPressOut };
 }
@@ -214,7 +217,7 @@ function PressedShade({ pressed, radius: corner, solid }: { pressed: SharedValue
   return (
     <Animated.View
       pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { borderRadius: corner, boxShadow: solid ? c.shadowInsetSolid : c.shadowInset }, shade]}
+      style={[StyleSheet.absoluteFill, { borderRadius: corner, boxShadow: solid ? c.shadowInsetSolid : c.shadowPressed }, shade]}
     />
   );
 }
@@ -351,7 +354,7 @@ export function Press({
         waveX.value = event.nativeEvent.locationX ?? 0;
         waveY.value = event.nativeEvent.locationY ?? 0;
         wave.value = 0;
-        wave.value = withTiming(1, { duration: RIPPLE_MS, easing: Easing.out(Easing.quad) });
+        wave.value = withTiming(1, { duration: RIPPLE_MS, easing: CSS_EASE_OUT });
       }}
       onPressOut={onPressOut}
       onPress={() => {

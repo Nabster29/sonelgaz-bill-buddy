@@ -46,7 +46,8 @@ const soft = {
   shadowGlow: "0px 6px 14px rgba(59,130,246,0.28)",
   // On a filled button: the inner shadow under a finger, and the wave that spreads from the touch.
   shadowInsetSolid: "inset 0px 3px 8px rgba(15,23,42,0.30)",
-  ripple: "rgba(255,255,255,0.35)",
+  ripple: "rgba(255,255,255,0.5)",
+  shadowPressed: "inset 5px 5px 11px #c6cedb, inset -5px -5px 11px #ffffff",
 } as const;
 
 // The app is light only, so both schemes share one set of values.

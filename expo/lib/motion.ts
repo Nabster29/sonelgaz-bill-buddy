@@ -36,10 +36,14 @@ function subscribe(notify: () => void) {
 }
 const readReduceMotion = () => reduceMotion;
 
+// The owner wants the app's animations to play on every device, including those set to reduce animations.
+const ALWAYS_ANIMATE = true;
+
 /** Whether Reduce Motion is on, updated the moment the person changes it. */
 export function useReduceMotion(): boolean {
   const atLaunch = useReducedMotion();
-  return useSyncExternalStore(subscribe, readReduceMotion, readReduceMotion) ?? atLaunch;
+  const live = useSyncExternalStore(subscribe, readReduceMotion, readReduceMotion);
+  return ALWAYS_ANIMATE ? false : (live ?? atLaunch);
 }
 
 /**
@@ -51,6 +55,7 @@ export function useReduceMotion(): boolean {
 export function ReduceMotionSync() {
   const atLaunch = useReducedMotion();
   const live = useSyncExternalStore(subscribe, readReduceMotion, readReduceMotion);
+  if (ALWAYS_ANIMATE) return createElement(ReducedMotionConfig, { mode: ReduceMotion.Never });
   if (live === null || live === atLaunch) return null;
   return createElement(ReducedMotionConfig, { mode: live ? ReduceMotion.Always : ReduceMotion.Never });
 }

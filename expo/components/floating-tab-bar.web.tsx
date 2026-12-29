@@ -27,10 +27,11 @@ function Bounce({ active, children }: { active: boolean; children: ReactNode }) 
   useEffect(() => {
     if (!active || reduce) return;
     // Starts small and overshoots its size before it rests: the curve itself carries the bounce.
-    scale.value = 0.72;
-    scale.value = withTiming(1, { duration: 480, easing: Easing.bezier(0.3, 1.4, 0.5, 1) });
+    scale.value = 0.8;
+    scale.value = withTiming(1, { duration: 400, easing: Easing.bezier(0.3, 1.4, 0.5, 1) });
   }, [active, reduce, scale]);
-  const bounce = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  // Fades in over the first part of the pop: fully visible once it reaches its size.
+  const bounce = useAnimatedStyle(() => ({ opacity: Math.min(1, (scale.value - 0.8) / 0.2), transform: [{ scale: scale.value }] }));
   return <Animated.View style={bounce}>{children}</Animated.View>;
 }
 
