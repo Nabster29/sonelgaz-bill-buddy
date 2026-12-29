@@ -1,8 +1,8 @@
-import { colorScheme } from "nativewind";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { StyleSheet } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 
+import { applyAppearance as apply } from "@/lib/app/apply-appearance";
 import { useAppState, type AppearanceChoice } from "@/lib/app/store";
 import { useThemeColors } from "@/lib/theme";
 
@@ -10,8 +10,6 @@ import { useThemeColors } from "@/lib/theme";
 const RISE_MS = 160;
 const SHIFT_MS = 220;
 const LIFT_MS = 260;
-
-const apply = (choice: AppearanceChoice) => colorScheme.set(choice === "auto" ? "system" : choice);
 
 /**
  * Applies the person's Clair / Sombre / Automatique choice (saved on the phone, "auto" by default) and softens each change.
