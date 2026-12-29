@@ -19,6 +19,8 @@ export type AppState = {
   removed: Record<string, number>;
   /** The account this phone's data was last synced with. */
   syncedUser: string | null;
+  /** True once the owner's past water bills were added to this phone, so they are added only once. */
+  waterSeeded?: boolean;
   hydrated: boolean;
 };
 
@@ -33,15 +35,38 @@ const SEED: SavedBill[] = [
   { id: "s7", label: "T1 2026", kwh: 540, th: 6138, amount: 5541.41 },
 ];
 
+// The owner's own past water bills, oldest first, shown until they clear them.
+const WATER_SEED: SavedBill[] = [
+  { id: "w1", label: "T1 2023", kwh: 0, th: 0, m3: 11, amount: 469.26 },
+  { id: "w2", label: "T2 2023", kwh: 0, th: 0, m3: 26, amount: 685.61 },
+  { id: "w3", label: "T3 2023", kwh: 0, th: 0, m3: 21, amount: 598.58 },
+  { id: "w4", label: "T4 2023", kwh: 0, th: 0, m3: 32, amount: 897.33 },
+  { id: "w5", label: "T1 2024", kwh: 0, th: 0, m3: 34, amount: 967.92 },
+  { id: "w6", label: "T2 2024", kwh: 0, th: 0, m3: 36, amount: 1038.5 },
+  { id: "w7", label: "T3 2024", kwh: 0, th: 0, m3: 24, amount: 637.39 },
+  { id: "w8", label: "T4 2024", kwh: 0, th: 0, m3: 19, amount: 572.72 },
+  { id: "w9", label: "T1 2025", kwh: 0, th: 0, m3: 20, amount: 585.65 },
+  { id: "w10", label: "T2 2025", kwh: 0, th: 0, m3: 28, amount: 756.19 },
+  { id: "w11", label: "T3 2025", kwh: 0, th: 0, m3: 13, amount: 495.13 },
+  { id: "w12", label: "T4 2025", kwh: 0, th: 0, m3: 27, amount: 720.9 },
+];
+
+/** Adds the past water bills a phone does not hold yet, leaving out the ones the person deleted. */
+export function withWaterSeed(history: SavedBill[], removed: Record<string, number>): SavedBill[] {
+  const held = new Set(history.map((b) => b.id));
+  return [...history, ...WATER_SEED.filter((b) => !held.has(b.id) && !(b.id in removed))];
+}
+
 const KEY = "mfs.state.v1";
 
 let state: AppState = {
   lang: "fr",
   profile: { name: "", clientNo: "", phone: "", email: "" },
   profileAt: 0,
-  history: SEED,
+  history: [...SEED, ...WATER_SEED],
   removed: {},
   syncedUser: null,
+  waterSeeded: true,
   hydrated: false,
 };
 
@@ -78,7 +103,15 @@ export function whenHydrated(): Promise<void> {
 
 AsyncStorage.getItem(KEY)
   .then((raw) => {
-    if (raw) state = { ...state, ...(JSON.parse(raw) as Partial<AppState>) };
+    if (!raw) return;
+    const saved = JSON.parse(raw) as Partial<AppState>;
+    state = { ...state, ...saved };
+    // A phone that saved its state before water bills existed gets the past water bills once.
+    if (!saved.waterSeeded) {
+      state = { ...state, history: withWaterSeed(state.history, state.removed), waterSeeded: true };
+      const { hydrated: _hydrated, ...kept } = state;
+      AsyncStorage.setItem(KEY, JSON.stringify(kept)).catch(() => {});
+    }
   })
   .catch(() => {})
   .finally(() => {

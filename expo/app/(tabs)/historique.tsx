@@ -175,9 +175,10 @@ function Trend({ bills, view, service }: { bills: SavedBill[]; view: View_; serv
         ) : null}
       </View>
       <View className="flex-row">
-        {bills.map((b) => (
+        {bills.map((b, i) => (
+          // Past eight points the columns are too narrow for every label: every other one is written, the latest included.
           <Text key={b.id} className="flex-1 text-center text-[11px] text-muted-foreground" numberOfLines={1}>
-            {b.label.replace(" 20", " ")}
+            {n > 8 && (n - 1 - i) % 2 === 1 ? "" : b.label.replace(" 20", " ")}
           </Text>
         ))}
       </View>
@@ -197,7 +198,8 @@ export default function HistoryScreen() {
   // Each service has its own bills, curve and export.
   const history = useMemo(() => chronological(saved.filter((b) => isWaterBill(b) === water)), [saved, water]);
   const [view, setView] = useState<View_>("consumption");
-  const recent = history.slice(-8);
+  // The curve shows the latest bills: eight for electricity and gas, twelve (three years) for water.
+  const recent = history.slice(water ? -12 : -8);
 
   const csv = () =>
     water
