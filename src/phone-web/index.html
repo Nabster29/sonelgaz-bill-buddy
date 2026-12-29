@@ -24,8 +24,8 @@
       }
     </style>
   <link rel="preload" href="/_expo/static/css/native-tabs.module-78b0f59737571f455720970791a36bdd.css" as="style">
-<link rel="stylesheet" href="/_expo/static/css/native-tabs.module-78b0f59737571f455720970791a36bdd.css"><link rel="preload" href="/_expo/static/css/web-781cb17436577f121297c316347181fd.css" as="style">
-<link rel="stylesheet" href="/_expo/static/css/web-781cb17436577f121297c316347181fd.css">
+<link rel="stylesheet" href="/_expo/static/css/native-tabs.module-78b0f59737571f455720970791a36bdd.css"><link rel="preload" href="/_expo/static/css/web-b36c91172a521cfdf9517beeb7ae5419.css" as="style">
+<link rel="stylesheet" href="/_expo/static/css/web-b36c91172a521cfdf9517beeb7ae5419.css">
     <meta name="description" content="Estimez et suivez votre facture d'électricité et de gaz Sonelgaz en Algérie." />
     <meta property="og:title" content="Facture DZ — Élec &amp; Gaz" />
     <meta property="og:description" content="Estimez et suivez votre facture d'électricité et de gaz Sonelgaz en Algérie." />
@@ -37,10 +37,18 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <style>
-      html, body { background: #e8eef6; }
+      html, body { background: #eaeff6; }
+      html.dark, html.dark body { background: #1b1f27; }
       /* On a wide screen the app keeps a phone's width, centred. */
       @media (min-width: 600px) { #root { max-width: 520px; margin: 0 auto; } }
     </style>
+    <script>
+      // The saved light / dark choice colors the page before the app starts, so a dark app never opens on a light flash.
+      try {
+        var saved = JSON.parse(localStorage.getItem("mfs.state.v1") || "{}").appearance || "auto";
+        if (saved === "dark" || (saved === "auto" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
     <script>
       // The link in the account email lands here with its result after the #: show it on its own page.
       if (/[#&](access_token|error|error_code)=/.test(location.hash)) location.replace("/confirm" + location.hash);
@@ -52,6 +60,6 @@
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-  <script src="/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/_expo/static/js/web/__common-a4787b75d4911e820c389f318090a658.js" defer></script><script src="/_expo/static/js/web/index-13a737c719b25a7f3c34b43d3fab3291.js" defer></script>
+  <script src="/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/_expo/static/js/web/__common-b15ba762d838b5417ca96344ec4b142e.js" defer></script><script src="/_expo/static/js/web/index-dd64a82da3cf23b23bb40186a20555ce.js" defer></script>
 </body>
 </html>

@@ -19,6 +19,7 @@ import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 import { PinGate } from "../components/app/PinGate";
 import { ThemeVeil } from "../components/app/ThemeVeil";
+import { ThemeToggle } from "../components/app/ui";
 import { useAppState } from "../lib/app/store";
 import { LovableApiGate } from "../components/lovable-api-gate";
 import { useI18n } from "../lib/app/i18n";
@@ -71,6 +72,7 @@ export default function RootLayout() {
     headerTintColor: colors.primary,
     headerTitleStyle: { color: colors.foreground },
     headerShadowVisible: false,
+    headerRight: () => <ThemeToggle plain />,
     headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
     contentStyle: { backgroundColor: colors.background },
   };

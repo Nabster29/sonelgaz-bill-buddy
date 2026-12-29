@@ -42,7 +42,8 @@ import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { keyboardScrollProps, useReduceMotion } from "@/lib/motion";
 import { symbolProps } from "@/lib/symbols";
-import { radius, space, useThemeColors } from "@/lib/theme";
+import { setState } from "@/lib/app/store";
+import { radius, space, useAppColorScheme, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 type Icon = Parameters<typeof symbolProps>[0];
@@ -528,19 +529,47 @@ function RoundButton({ label, onPress, children, fill }: { label: string; onPres
   );
 }
 
+/**
+ * One tap between light and dark from any screen: a moon while the app is light, a sun while it is dark.
+ * It saves an explicit choice on the phone, the same one as the three-way control in Profil.
+ */
+export function ThemeToggle({ plain }: { plain?: boolean }) {
+  const c = useThemeColors();
+  const { t } = useI18n();
+  const dark = useAppColorScheme() === "dark";
+  const label = t(dark ? "toLight" : "toDark");
+  const flip = () => {
+    tick();
+    setState({ appearance: dark ? "light" : "dark" });
+  };
+  const icon = <SymbolView {...symbolProps(dark ? "sun.max" : "moon")} size={20} tintColor={c.foreground} />;
+  if (plain)
+    return (
+      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={flip} className="h-[44px] w-[44px] items-center justify-center active:opacity-60">
+        {icon}
+      </Pressable>
+    );
+  return (
+    <RoundButton label={label} onPress={flip}>
+      {icon}
+    </RoundButton>
+  );
+}
+
 /** The top of every tab: the app's mark and the screen's title, then language, profile and emergency. */
 export function TopBar({ title }: { title: string }) {
   const c = useThemeColors();
   const { t, lang, toggle } = useI18n();
   return (
-    <View className="flex-row items-center gap-stack">
-      <IconTile icon="bolt.fill" />
-      <T className="flex-1 text-[22px] font-extrabold" style={{ lineHeight: 28, letterSpacing: -0.4 }}>
+    <View className="flex-row items-center gap-[6px]">
+      <IconTile icon="bolt.fill" size={36} />
+      <T className="flex-1 text-[20px] font-extrabold" style={{ lineHeight: 26, letterSpacing: -0.4 }}>
         {title}
       </T>
       <RoundButton label={t("switchLang")} onPress={toggle}>
         <RNText className="text-[15px] font-bold text-foreground">{lang === "fr" ? "ع" : "FR"}</RNText>
       </RoundButton>
+      <ThemeToggle />
       <RoundButton label={t("profile")} onPress={() => router.push("/profil")}>
         <SymbolView {...symbolProps("person.fill")} size={20} tintColor={c.foreground} />
       </RoundButton>

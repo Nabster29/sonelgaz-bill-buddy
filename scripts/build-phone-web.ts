@@ -95,10 +95,18 @@ const head = `
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <style>
-      html, body { background: #e8eef6; }
+      html, body { background: #eaeff6; }
+      html.dark, html.dark body { background: #1b1f27; }
       /* On a wide screen the app keeps a phone's width, centred. */
       @media (min-width: 600px) { #root { max-width: 520px; margin: 0 auto; } }
     </style>
+    <script>
+      // The saved light / dark choice colors the page before the app starts, so a dark app never opens on a light flash.
+      try {
+        var saved = JSON.parse(localStorage.getItem("mfs.state.v1") || "{}").appearance || "auto";
+        if (saved === "dark" || (saved === "auto" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
     <script>
       // The link in the account email lands here with its result after the #: show it on its own page.
       if (/[#&](access_token|error|error_code)=/.test(location.hash)) location.replace("/confirm" + location.hash);
