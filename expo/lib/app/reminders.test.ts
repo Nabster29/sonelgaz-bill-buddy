@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { addMonths, firstDue, isDue, nextAfter, onOpening, REMINDER_DEFAULT_MONTHS, upcoming } from "./reminders";
+import { addMonths, firstDue, isDue, nextAfter, nextShownAt, onOpening, REMINDER_DEFAULT_MONTHS, upcoming } from "./reminders";
 
 const at = (y: number, m: number, d: number, h = 10) => new Date(y, m - 1, d, h, 0, 0, 0).getTime();
 
@@ -68,6 +68,19 @@ describe("meter reminder", () => {
     test("nothing happens before the date or when switched off", () => {
       expect(onOpening(reminder, at(2026, 3, 14), { systemDelivers: false, shownAt: 0 })).toBeNull();
       expect(onOpening({ ...reminder, on: false }, opened, { systemDelivers: false, shownAt: 0 })).toBeNull();
+    });
+  });
+
+  describe("the date « Prochain rappel » shows while the app stays open", () => {
+    const reminder = { on: true, months: 2 as const, nextAt: at(2026, 3, 15) };
+
+    test("before the due date it is the due date", () => {
+      expect(nextShownAt(reminder, at(2026, 3, 14))).toBe(at(2026, 3, 15));
+    });
+
+    test("once the due date has passed it is the following one, and the reminder itself is untouched", () => {
+      expect(nextShownAt(reminder, at(2026, 3, 15) + 1_000)).toBe(at(2026, 5, 15));
+      expect(reminder.nextAt).toBe(at(2026, 3, 15));
     });
   });
 });

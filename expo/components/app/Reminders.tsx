@@ -6,12 +6,14 @@ import { Toggle } from "@/components/native";
 import { useToast } from "@/components/ui/Toast";
 import { useI18n } from "@/lib/app/i18n";
 import { askReminderAccess, deliversWhenClosed, lastShownAt, markShown, meterNotifications, showReminderNow, type ReminderAccess } from "@/lib/app/reminder-notify";
-import { firstDue, onOpening, REMINDER_DEFAULT_MONTHS, upcoming, type ReminderMonths } from "@/lib/app/reminders";
+import { firstDue, nextShownAt, onOpening, REMINDER_DEFAULT_MONTHS, upcoming, type ReminderMonths } from "@/lib/app/reminders";
 import { getState, setState, useAppState } from "@/lib/app/store";
 
 const APP_NAME = "Facture DZ — Élec & Gaz";
 // Dates handed to the phone ahead of time, so reminders keep coming while the app stays closed.
 const AHEAD = 6;
+// Timers cannot wait months: the date on screen is looked at again at least this often.
+const RECHECK_MS = 24 * 60 * 60 * 1000;
 
 /** Mounted once for the whole app: hands the dates to the phone, and shows a due reminder when the app is opened. */
 export function ReminderSync() {
@@ -73,7 +75,23 @@ export function RemindersSection() {
     toast.show({ message: t("reminderOn") });
   };
 
-  const next = on && reminder ? new Date(reminder.nextAt).toLocaleDateString(lang === "ar" ? "ar-DZ" : "fr-FR", { day: "numeric", month: "long", year: "numeric" }) : null;
+  // The date on screen moves on by itself when a due date passes while the app stays open; the stored date and the
+  // phone's schedule are left alone until the next opening.
+  const [now, setNow] = useState(() => Date.now());
+  const nextAt = on && reminder ? nextShownAt(reminder, now) : null;
+  useEffect(() => {
+    if (nextAt === null) return;
+    const id = setTimeout(() => setNow(Date.now()), Math.min(Math.max(nextAt - Date.now(), 0) + 500, RECHECK_MS));
+    const sub = PhoneState.addEventListener("change", (s) => {
+      if (s === "active") setNow(Date.now());
+    });
+    return () => {
+      clearTimeout(id);
+      sub.remove();
+    };
+  }, [nextAt, now]);
+
+  const next = nextAt !== null ? new Date(nextAt).toLocaleDateString(lang === "ar" ? "ar-DZ" : "fr-FR", { day: "numeric", month: "long", year: "numeric" }) : null;
 
   return (
     <Card>

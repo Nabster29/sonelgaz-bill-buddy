@@ -32,6 +32,12 @@ export function nextAfter(nextAt: number, months: ReminderMonths, now: number): 
   return at;
 }
 
+/**
+ * The date « Prochain rappel » shows at `now`: once a due date has passed while the app stayed open, the following one.
+ * Display only: the stored date and what the phone was handed stay as they are until the app is next opened.
+ */
+export const nextShownAt = (reminder: Reminder, now: number) => nextAfter(reminder.nextAt, reminder.months, now);
+
 /** The next `count` dates on the rhythm, so the phone can deliver them even when the app stays closed. */
 export function upcoming(nextAt: number, months: ReminderMonths, count: number): number[] {
   const dates = [nextAt];
