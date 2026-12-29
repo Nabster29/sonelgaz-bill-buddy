@@ -1,7 +1,8 @@
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { FlatList, Platform, StyleSheet, Text, View } from "react-native";
+import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, G, Line as SvgLine, LinearGradient as SvgGradient, Path, Stop } from "react-native-svg";
 
@@ -19,6 +20,71 @@ import { radius, space, useThemeColors } from "@/lib/theme";
 type View_ = "consumption" | "amounts";
 const CHART_HEIGHT = 120;
 
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+// The owner's figures: curves draw in 1.2 s on the filling curve, then the end point pops on the bouncing one.
+const DRAW_MS = 1200;
+const DRAW_EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
+const POP_MS = 400;
+const POP_DELAY = 950;
+const POP_EASE = Easing.bezier(0.3, 1.4, 0.5, 1);
+const SWAP_MS = 350;
+const SWAP_SLIDE = 10;
+const DOT = 4.5;
+
+type Point = { x: number; y: number };
+
+// A smooth curve that never overshoots a point: each segment eases in and out horizontally.
+const curve = (pts: Point[]) =>
+  pts.map((p, i) => (i === 0 ? `M ${p.x} ${p.y}` : `C ${(pts[i - 1].x + p.x) / 2} ${pts[i - 1].y} ${(pts[i - 1].x + p.x) / 2} ${p.y} ${p.x} ${p.y}`)).join(" ");
+
+/** Length of that curve, measured along small steps, so its stroke can be drawn from start to end. */
+function curveLength(pts: Point[]): number {
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const mid = (a.x + b.x) / 2;
+    let px = a.x;
+    let py = a.y;
+    for (let step = 1; step <= 24; step++) {
+      const t = step / 24;
+      const u = 1 - t;
+      const qx = u * u * u * a.x + 3 * u * u * t * mid + 3 * u * t * t * mid + t * t * t * b.x;
+      const qy = u * u * u * a.y + 3 * u * u * t * a.y + 3 * u * t * t * b.y + t * t * t * b.y;
+      total += Math.hypot(qx - px, qy - py);
+      px = qx;
+      py = qy;
+    }
+  }
+  return total + 2;
+}
+
+/** One curve drawing itself from left to right, its area fading in under it, and its last point popping at the end. */
+function TrendLine({ pts, color, area, fill, draw, pop }: { pts: Point[]; color: string; area: boolean; fill: string; draw: SharedValue<number>; pop: SharedValue<number> }) {
+  const n = pts.length;
+  const length = curveLength(pts);
+  const stroke = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - draw.value), opacity: draw.value > 0.001 ? 1 : 0 }));
+  const under = useAnimatedProps(() => ({ opacity: draw.value }));
+  const dot = useAnimatedProps(() => ({ r: Math.max(0, DOT * pop.value), opacity: pop.value > 0.01 ? 1 : 0 }));
+  return (
+    <G>
+      {area && n > 1 ? <AnimatedPath d={`${curve(pts)} L ${pts[n - 1].x} ${CHART_HEIGHT} L ${pts[0].x} ${CHART_HEIGHT} Z`} fill="url(#trendArea)" animatedProps={under} /> : null}
+      <AnimatedPath
+        d={curve(pts)}
+        fill="none"
+        stroke={color}
+        strokeWidth={2.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeDasharray={`${length} ${length}`}
+        animatedProps={stroke}
+      />
+      <AnimatedCircle cx={pts[n - 1].x} cy={pts[n - 1].y} fill={fill} stroke={color} strokeWidth={2.5} animatedProps={dot} />
+    </G>
+  );
+}
+
 /** The bills as a curve, oldest first: electricity and gas each against its own highest value, or the amounts in orange. */
 function Trend({ bills, view }: { bills: SavedBill[]; view: View_ }) {
   const c = useThemeColors();
@@ -33,9 +99,6 @@ function Trend({ bills, view }: { bills: SavedBill[]; view: View_ }) {
     const max = Math.max(1, ...bills.map(pick));
     return bills.map((b, i) => ({ x: x(i), y: CHART_HEIGHT - pad - (pick(b) / max) * (CHART_HEIGHT - pad - top) }));
   };
-  // A smooth curve that never overshoots a point: each segment eases in and out horizontally.
-  const curve = (pts: { x: number; y: number }[]) =>
-    pts.map((p, i) => (i === 0 ? `M ${p.x} ${p.y}` : `C ${(pts[i - 1].x + p.x) / 2} ${pts[i - 1].y} ${(pts[i - 1].x + p.x) / 2} ${p.y} ${p.x} ${p.y}`)).join(" ");
   const series =
     view === "consumption"
       ? [
@@ -44,6 +107,28 @@ function Trend({ bills, view }: { bills: SavedBill[]; view: View_ }) {
         ]
       : [{ pts: points((b) => b.amount), color: c.gasBright, area: true }];
   const last = series[series.length - 1].pts[n - 1];
+
+  // Plays when the chart first has its width, when the view is switched, when bills change and when the tab is opened.
+  const draw = useSharedValue(0);
+  const pop = useSharedValue(0);
+  const swap = useSharedValue(0);
+  const play = useCallback(() => {
+    draw.value = 0;
+    pop.value = 0;
+    swap.value = 0;
+    swap.value = withTiming(1, { duration: SWAP_MS, easing: DRAW_EASE });
+    draw.value = withTiming(1, { duration: DRAW_MS, easing: DRAW_EASE });
+    pop.value = withDelay(POP_DELAY, withTiming(1, { duration: POP_MS, easing: POP_EASE }));
+  }, [draw, pop, swap]);
+  const ready = width > 0;
+  const shape = bills.map((b) => `${b.id}:${b.kwh}:${b.th}:${b.amount}`).join("|");
+  useEffect(() => {
+    if (ready) play();
+  }, [ready, view, shape, play]);
+  useFocusEffect(play);
+  // The switch between the two views: the chart fades in while sliding a little into place.
+  const slide = useAnimatedStyle(() => ({ opacity: swap.value, transform: [{ translateX: (1 - swap.value) * SWAP_SLIDE }] }));
+  const tag = useAnimatedStyle(() => ({ opacity: Math.min(1, pop.value), transform: [{ scale: 0.8 + 0.2 * pop.value }] }));
   return (
     // Charts read left to right in both languages, oldest first.
     <View
@@ -53,6 +138,7 @@ function Trend({ bills, view }: { bills: SavedBill[]; view: View_ }) {
       accessibilityLabel={bills.map((b) => `${b.label}: ${b.kwh} kWh, ${b.th} Th, ${formatAmount(b.amount)} DA`).join(". ")}
     >
       <View style={{ height: CHART_HEIGHT }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+        <Animated.View style={slide}>
         {width > 0 ? (
           <Svg width={width} height={CHART_HEIGHT}>
             <Defs>
@@ -65,23 +151,19 @@ function Trend({ bills, view }: { bills: SavedBill[]; view: View_ }) {
               <SvgLine key={share} x1={0} x2={width} y1={CHART_HEIGHT * share} y2={CHART_HEIGHT * share} stroke={c.line} strokeWidth={1} />
             ))}
             {series.map((line) => (
-              <G key={line.color}>
-                {line.area && n > 1 ? (
-                  <Path d={`${curve(line.pts)} L ${line.pts[n - 1].x} ${CHART_HEIGHT} L ${line.pts[0].x} ${CHART_HEIGHT} Z`} fill="url(#trendArea)" />
-                ) : null}
-                <Path d={curve(line.pts)} fill="none" stroke={line.color} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-                <Circle cx={line.pts[n - 1].x} cy={line.pts[n - 1].y} r={4.5} fill={c.card} stroke={line.color} strokeWidth={2.5} />
-              </G>
+              <TrendLine key={`${view}-${line.color}`} pts={line.pts} color={line.color} area={line.area} fill={c.card} draw={draw} pop={pop} />
             ))}
           </Svg>
         ) : null}
+        </Animated.View>
         {view === "amounts" && width > 0 ? (
-          <Text
-            className="text-[12px] font-bold text-gas"
-            style={{ position: "absolute", right: 0, top: last.y - 26, fontVariant: ["tabular-nums"] }}
-          >
-            {formatAmount(bills[n - 1].amount, 0)} DA
-          </Text>
+          <View style={{ position: "absolute", right: 0, top: last.y - 26 }}>
+            <Animated.View style={tag}>
+              <Text className="text-[12px] font-bold text-gas" style={{ fontVariant: ["tabular-nums"] }}>
+                {formatAmount(bills[n - 1].amount, 0)} DA
+              </Text>
+            </Animated.View>
+          </View>
         ) : null}
       </View>
       <View className="flex-row">
