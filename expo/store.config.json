@@ -5,10 +5,8 @@
       "en-US": {
         "title": "Facture DZ",
         "subtitle": "Suivi conso électricité et gaz",
-        "description": "Comprenez votre facture d'électricité et de gaz avant qu'elle n'arrive. Saisissez votre consommation ou vos index et voyez le montant détaillé, tranche par tranche.\n\nCe que vous pouvez faire :\n\n• Calculer une facture à partir des kWh et des thermies, ou des index du compteur.\n• Estimer la prochaine facture à partir de votre rythme de consommation.\n• Voir ce que coûte chaque appareil électrique du foyer.\n• Photographier une facture ou la plaque d'un appareil pour en lire les chiffres, avec votre propre clé d'IA et sans compte.\n• Garder l'historique de vos factures, l'exporter ou l'imprimer.\n• Retrouver factures et profil sur vos autres téléphones en vous connectant.\n• Protéger l'application par un code PIN.\n• Appeler rapidement les numéros d'urgence.\n\nL'application fonctionne sans compte, en français et en arabe. Elle est indépendante et n'est pas une application officielle de Sonelgaz.",
+        "description": "Comprenez votre facture d'électricité et de gaz avant qu'elle n'arrive. Saisissez la consommation ou les index et voyez le montant détaillé, tranche par tranche.\n\nCe que vous pouvez faire :\n\n• Calculer le montant à partir des kWh et des thermies, ou des index du compteur.\n• Estimer le prochain trimestre à partir du rythme de consommation.\n• Voir ce que coûte chaque appareil électrique du foyer.\n• Photographier une facture ou la plaque d'un appareil pour en lire les chiffres, avec une clé d'IA personnelle et sans compte.\n• Garder l'historique, l'exporter ou l'imprimer.\n• Retrouver historique et profil sur d'autres téléphones après connexion.\n• Protéger l'application par un code PIN.\n• Appeler rapidement les numéros d'urgence.\n\nL'application fonctionne sans compte, en français et en arabe. Elle est indépendante et n'est pas une application officielle de Sonelgaz.",
         "keywords": [
-          "facture",
-          "électricité",
           "kwh",
           "compteur",
           "estimation",
