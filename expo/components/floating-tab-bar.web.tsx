@@ -1,4 +1,3 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { SymbolView } from "expo-symbols";
@@ -143,11 +142,8 @@ export function FloatingTabBar({
                     }}
                   >
                     {focused ? (
-                      // The selected tab's icon sits on a gradient rounded square.
-                      <LinearGradient
-                        colors={colors.gradBrand}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
+                      // The selected tab's icon sits in a pressed-in hollow; only the icon and label take the accent.
+                      <View
                         style={
                           {
                             position: "absolute",
@@ -156,16 +152,12 @@ export function FloatingTabBar({
                             right: 0,
                             bottom: 0,
                             borderRadius: 13,
-                            boxShadow: colors.shadowGlow,
+                            boxShadow: colors.shadowInset,
                           } as object
                         }
                       />
                     ) : null}
-                    {options.tabBarIcon?.({
-                      focused,
-                      color: focused ? colors.onGradient : tint,
-                      size: 22,
-                    })}
+                    {options.tabBarIcon?.({ focused, color: tint, size: 22 })}
                     {badge != null ? (
                       <View
                         style={{

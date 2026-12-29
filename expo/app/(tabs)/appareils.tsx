@@ -79,7 +79,7 @@ export default function AppliancesScreen() {
         <Card>
           <T className="text-[13px] text-muted-foreground">{t("costTitle")}</T>
           <View className="flex-row" style={{ direction: "ltr" }}>
-            <RollingNumber value={cost.month.cost} format={(v) => formatAmount(v)} size={40} weight="heavy" unit="DA" color={c.elec} />
+            <RollingNumber value={cost.month.cost} format={(v) => formatAmount(v)} size={40} weight="heavy" unit="DA" color={c.foreground} />
           </View>
           <View className="mt-item">
             {rows.map((row) => (

@@ -1,9 +1,9 @@
 import { router } from "expo-router";
-import { LinearGradient } from "expo-linear-gradient";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { FlatList, Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Circle, Defs, G, Line as SvgLine, LinearGradient as SvgGradient, Path, Stop } from "react-native-svg";
 
 import { Card, Ground, Press, PrimaryButton, QuietButton, Segmented, T, TopBar } from "@/components/app/ui";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
@@ -19,40 +19,78 @@ import { radius, space, useThemeColors } from "@/lib/theme";
 type View_ = "consumption" | "amounts";
 const CHART_HEIGHT = 120;
 
-function Bars({ bills, view }: { bills: SavedBill[]; view: View_ }) {
+/** The bills as a curve, oldest first: electricity and gas each against its own highest value, or the amounts in orange. */
+function Trend({ bills, view }: { bills: SavedBill[]; view: View_ }) {
   const c = useThemeColors();
-  const max = (pick: (b: SavedBill) => number) => Math.max(1, ...bills.map(pick));
-  const maxKwh = max((b) => b.kwh);
-  const maxTh = max((b) => b.th);
-  const maxAmount = max((b) => b.amount);
-  const bar = (share: number, colors: readonly [string, string, ...string[]]) => (
-    <LinearGradient colors={colors} start={{ x: 0, y: 1 }} end={{ x: 0, y: 0 }} style={{ flex: 1, height: Math.max(4, share * CHART_HEIGHT), borderRadius: 5 }} />
-  );
+  const [width, setWidth] = useState(0);
+  const n = bills.length;
+  const pad = 12;
+  // The amounts curve keeps room above it for the latest amount's label.
+  const top = view === "amounts" ? 30 : pad;
+  // Each point sits over its label, in the middle of its column.
+  const x = (i: number) => ((i + 0.5) * width) / n;
+  const points = (pick: (b: SavedBill) => number) => {
+    const max = Math.max(1, ...bills.map(pick));
+    return bills.map((b, i) => ({ x: x(i), y: CHART_HEIGHT - pad - (pick(b) / max) * (CHART_HEIGHT - pad - top) }));
+  };
+  // A smooth curve that never overshoots a point: each segment eases in and out horizontally.
+  const curve = (pts: { x: number; y: number }[]) =>
+    pts.map((p, i) => (i === 0 ? `M ${p.x} ${p.y}` : `C ${(pts[i - 1].x + p.x) / 2} ${pts[i - 1].y} ${(pts[i - 1].x + p.x) / 2} ${p.y} ${p.x} ${p.y}`)).join(" ");
+  const series =
+    view === "consumption"
+      ? [
+          { pts: points((b) => b.kwh), color: c.elecBright, area: false },
+          { pts: points((b) => b.th), color: c.gasBright, area: false },
+        ]
+      : [{ pts: points((b) => b.amount), color: c.gasBright, area: true }];
+  const last = series[series.length - 1].pts[n - 1];
   return (
     // Charts read left to right in both languages, oldest first.
-    <View className="flex-row gap-stack" style={{ direction: "ltr" }}>
-      {bills.map((b) => (
-        <View
-          key={b.id}
-          className="flex-1 gap-inline"
-          accessible
-          accessibilityLabel={`${b.label}: ${b.kwh} kWh, ${b.th} Th, ${formatAmount(b.amount)} DA`}
-        >
-          <View className="flex-row items-end gap-[2px]" style={{ height: CHART_HEIGHT }}>
-            {view === "consumption" ? (
-              <>
-                {bar(b.kwh / maxKwh, c.gradElec)}
-                {bar(b.th / maxTh, c.gradGas)}
-              </>
-            ) : (
-              bar(b.amount / maxAmount, c.gradBrand)
-            )}
-          </View>
-          <Text className="text-center text-[11px] text-muted-foreground" numberOfLines={1}>
+    <View
+      className="gap-inline"
+      style={{ direction: "ltr" }}
+      accessible
+      accessibilityLabel={bills.map((b) => `${b.label}: ${b.kwh} kWh, ${b.th} Th, ${formatAmount(b.amount)} DA`).join(". ")}
+    >
+      <View style={{ height: CHART_HEIGHT }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+        {width > 0 ? (
+          <Svg width={width} height={CHART_HEIGHT}>
+            <Defs>
+              <SvgGradient id="trendArea" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={c.gasBright} stopOpacity={0.22} />
+                <Stop offset="1" stopColor={c.gasBright} stopOpacity={0} />
+              </SvgGradient>
+            </Defs>
+            {[0.25, 0.5, 0.75].map((share) => (
+              <SvgLine key={share} x1={0} x2={width} y1={CHART_HEIGHT * share} y2={CHART_HEIGHT * share} stroke={c.line} strokeWidth={1} />
+            ))}
+            {series.map((line) => (
+              <G key={line.color}>
+                {line.area && n > 1 ? (
+                  <Path d={`${curve(line.pts)} L ${line.pts[n - 1].x} ${CHART_HEIGHT} L ${line.pts[0].x} ${CHART_HEIGHT} Z`} fill="url(#trendArea)" />
+                ) : null}
+                <Path d={curve(line.pts)} fill="none" stroke={line.color} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+                <Circle cx={line.pts[n - 1].x} cy={line.pts[n - 1].y} r={4.5} fill={c.card} stroke={line.color} strokeWidth={2.5} />
+              </G>
+            ))}
+          </Svg>
+        ) : null}
+        {view === "amounts" && width > 0 ? (
+          <Text
+            className="text-[12px] font-bold text-gas"
+            style={{ position: "absolute", right: 0, top: last.y - 26, fontVariant: ["tabular-nums"] }}
+          >
+            {formatAmount(bills[n - 1].amount, 0)} DA
+          </Text>
+        ) : null}
+      </View>
+      <View className="flex-row">
+        {bills.map((b) => (
+          <Text key={b.id} className="flex-1 text-center text-[11px] text-muted-foreground" numberOfLines={1}>
             {b.label.replace(" 20", " ")}
           </Text>
-        </View>
-      ))}
+        ))}
+      </View>
     </View>
   );
 }
@@ -96,7 +134,7 @@ export default function HistoryScreen() {
                 value={view}
                 onChange={setView}
               />
-              <Bars bills={recent} view={view} />
+              <Trend bills={recent} view={view} />
               {view === "consumption" ? (
                 <View className="flex-row gap-inset">
                   <View className="flex-row items-center gap-inline">

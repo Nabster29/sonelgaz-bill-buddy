@@ -1,4 +1,3 @@
-import { LinearGradient } from "expo-linear-gradient";
 import * as Linking from "expo-linking";
 import { SymbolView } from "expo-symbols";
 import { Text, View } from "react-native";
@@ -56,9 +55,9 @@ export default function EmergencyScreen() {
           <T className="text-[17px] font-extrabold">{t("gasSmell")}</T>
           {STEPS.map((step, i) => (
             <View key={step} className="flex-row items-center gap-item">
-              <LinearGradient colors={c.gradGas} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 30, height: 30, borderRadius: 10, alignItems: "center", justifyContent: "center" }}>
-                <Text className="text-[13px] font-extrabold text-primary-foreground">{i + 1}</Text>
-              </LinearGradient>
+              <View style={{ width: 32, height: 32, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: c.card, boxShadow: c.shadowSmall }}>
+                <Text className="text-[13px] font-extrabold text-gas">{i + 1}</Text>
+              </View>
               <T className="flex-1">{t(step)}</T>
             </View>
           ))}

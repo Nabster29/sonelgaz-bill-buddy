@@ -80,19 +80,25 @@ export function Well({ children, style, className }: { children: ReactNode; styl
   );
 }
 
-/** A rounded square filled with a gradient, holding one white symbol. */
-export function IconTile({ icon, kind = "brand", size = 44 }: { icon: Icon; kind?: "brand" | "elec" | "gas"; size?: number }) {
+/** A soft raised rounded square holding one symbol; the symbol alone carries the color. */
+export function IconTile({ icon, kind = "elec", size = 44 }: { icon: Icon; kind?: "elec" | "gas" | "plain"; size?: number }) {
   const c = useThemeColors();
-  const colors = kind === "elec" ? c.gradElec : kind === "gas" ? c.gradGas : c.gradBrand;
   return (
-    <LinearGradient
-      colors={colors}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={{ width: size, height: size, borderRadius: Math.round(size * 0.32), alignItems: "center", justifyContent: "center", boxShadow: c.shadowSmall }}
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: Math.round(size * 0.32),
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: c.card,
+        boxShadow: c.shadowSmall,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: c.edge,
+      }}
     >
-      <SymbolView {...symbolProps(icon)} size={Math.round(size * 0.5)} tintColor={c.onGradient} />
-    </LinearGradient>
+      <SymbolView {...symbolProps(icon)} size={Math.round(size * 0.5)} tintColor={kind === "gas" ? c.gasBright : kind === "plain" ? c.foreground : c.elecBright} />
+    </View>
   );
 }
 
@@ -175,7 +181,7 @@ export function QuietButton({
       fill={{ borderRadius: 24, backgroundColor: c.card, boxShadow: c.shadowSmall, borderWidth: StyleSheet.hairlineWidth, borderColor: c.edge }}
     >
       {icon ? <SymbolView {...symbolProps(icon)} size={18} tintColor={destructive ? c.destructive : c.primary} /> : null}
-      <RNText className={cn("text-[15px] font-bold", destructive ? "text-destructive" : "text-primary")}>{label}</RNText>
+      <RNText className={cn("text-[15px] font-bold", destructive ? "text-destructive" : "text-foreground")}>{label}</RNText>
     </Press>
   );
 }
@@ -200,6 +206,7 @@ export function Segmented<V extends string>({
             key={o.value}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
+            aria-selected={selected}
             onPress={() => {
               if (selected) return;
               tick();
@@ -298,10 +305,10 @@ export function TopBar({ title }: { title: string }) {
         <RNText className="text-[15px] font-bold text-foreground">{lang === "fr" ? "ع" : "FR"}</RNText>
       </RoundButton>
       <RoundButton label={t("profile")} onPress={() => router.push("/profil")}>
-        <SymbolView {...symbolProps("person.fill")} size={20} tintColor={c.elec} />
+        <SymbolView {...symbolProps("person.fill")} size={20} tintColor={c.foreground} />
       </RoundButton>
-      <RoundButton label={t("emergency")} onPress={() => router.push("/urgence")} fill={c.destructive}>
-        <SymbolView {...symbolProps("phone.fill")} size={20} tintColor={c.destructiveForeground} />
+      <RoundButton label={t("emergency")} onPress={() => router.push("/urgence")}>
+        <SymbolView {...symbolProps("phone.fill")} size={20} tintColor={c.destructive} />
       </RoundButton>
     </View>
   );
@@ -337,7 +344,7 @@ export function Screen({ children, tab = true }: { children: ReactNode; tab?: bo
 export function Line({ label, value, dot, strong }: { label: string; value: string; dot?: string; strong?: boolean }) {
   return (
     <View className="min-h-[36px] flex-row items-center gap-stack">
-      {dot ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot }} /> : null}
+      {dot ? <View style={{ width: 10, height: 8, borderRadius: 4, backgroundColor: dot }} /> : null}
       <T className={cn("flex-1", strong ? "font-bold" : "text-muted-foreground")}>{label}</T>
       <RNText className={cn("text-[15px] font-semibold text-foreground", strong && "font-extrabold")} style={{ fontVariant: ["tabular-nums"] }}>
         {value}
@@ -356,12 +363,12 @@ export function TierBar({ parts, limits, kind, label }: { parts: number[]; limit
       {parts.map((part, i) => {
         const share = i === 2 ? Math.min(1, part / widths[2]) : part / widths[i];
         return (
-          <View key={i} style={{ flex: 1, height: 10, borderRadius: 5, backgroundColor: c.track, overflow: "hidden" }}>
+          <View key={i} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: c.track, overflow: "hidden" }}>
             <LinearGradient
               colors={colors}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              style={{ width: `${Math.round(share * 100)}%`, height: 10, borderRadius: 5 }}
+              style={{ width: `${Math.round(share * 100)}%`, height: 8, borderRadius: 4 }}
             />
           </View>
         );
@@ -370,28 +377,28 @@ export function TierBar({ parts, limits, kind, label }: { parts: number[]; limit
   );
 }
 
-/** A plain progress bar filled with the brand gradient. */
+/** A plain progress bar, filled in blue. */
 export function GradientBar({ share }: { share: number }) {
   const c = useThemeColors();
   return (
-    <View style={{ height: 10, borderRadius: 5, backgroundColor: c.track, overflow: "hidden" }}>
+    <View style={{ height: 8, borderRadius: 4, backgroundColor: c.track, overflow: "hidden" }}>
       <LinearGradient
-        colors={c.gradBrand}
+        colors={c.gradElec}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
-        style={{ width: `${Math.round(Math.max(0, Math.min(1, share)) * 100)}%`, height: 10, borderRadius: 5 }}
+        style={{ width: `${Math.round(Math.max(0, Math.min(1, share)) * 100)}%`, height: 8, borderRadius: 4 }}
       />
     </View>
   );
 }
 
 /**
- * The total as a ring: the blue arc is electricity's share of the bill, the teal-green arc is gas's,
+ * The total as a ring: the blue arc is electricity's share of the bill, the orange arc is gas's,
  * and the empty part of the track is the subscription, taxes and duties. Its children sit on a raised disc inside.
  */
 export function Gauge({ elec, gas, label, children, size = 240 }: { elec: number; gas: number; label: string; children: ReactNode; size?: number }) {
   const c = useThemeColors();
-  const stroke = 18;
+  const stroke = 14;
   const mid = size / 2;
   const r = (size - stroke) / 2;
   const round = 2 * Math.PI * r;

@@ -79,7 +79,7 @@ export default function ScanScreen() {
       {!loading && !session ? (
         <Card>
           <View className="items-center gap-item py-stack">
-            <IconTile icon="lock.fill" size={56} />
+            <IconTile icon="lock.fill" kind="plain" size={56} />
             <T center className="text-[17px] font-extrabold">
               {t("signInNeeded")}
             </T>
@@ -119,7 +119,7 @@ export default function ScanScreen() {
             <Card>
               <T className="text-[13px] text-muted-foreground">{t("recomputed")}</T>
               <View className="flex-row" style={{ direction: "ltr" }}>
-                <RollingNumber value={bill.total} format={(v) => formatAmount(v)} size={40} weight="heavy" unit="DA" color={c.elec} />
+                <RollingNumber value={bill.total} format={(v) => formatAmount(v)} size={40} weight="heavy" unit="DA" color={c.foreground} />
               </View>
               <View className="mt-item">
                 <Line dot={c.elecBright} label={t("electricity")} value={reading.kwh === null ? "—" : `${formatAmount(reading.kwh, 0)} kWh`} />
@@ -127,7 +127,7 @@ export default function ScanScreen() {
                 <Line label={t("printedTotal")} value={reading.printedTotal === null ? "—" : `${formatAmount(reading.printedTotal)} DA`} />
                 {gap !== null ? <Line strong label={t("gap")} value={`${gap > 0 ? "+" : ""}${formatAmount(gap)} DA`} /> : null}
               </View>
-              <Well className="mt-item min-h-[44px] flex-row items-center gap-stack px-3 py-2" style={off ? { backgroundColor: c.warnFill } : undefined}>
+              <Well className="mt-item min-h-[44px] flex-row items-center gap-stack px-3 py-2">
                 <SymbolView
                   {...symbolProps(off ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")}
                   size={18}

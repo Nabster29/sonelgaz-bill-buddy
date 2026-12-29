@@ -74,7 +74,7 @@ export default function CalcScreen() {
                 {t("total")}
               </T>
               <View className="flex-row" style={{ direction: "ltr" }}>
-                <RollingNumber value={bill.total} format={(v) => formatAmount(v)} size={28} weight="heavy" unit="DA" color={c.elec} />
+                <RollingNumber value={bill.total} format={(v) => formatAmount(v)} size={28} weight="heavy" unit="DA" color={c.foreground} />
               </View>
               <T center className="text-[13px] font-semibold text-muted-foreground">
                 {period.trim() || currentQuarterLabel()}

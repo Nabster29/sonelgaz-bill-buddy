@@ -74,7 +74,7 @@ function Projection({
         <T className="text-[13px] text-muted-foreground">
           {ltr(formatAmount(soFar, 0))} {unit} {t("soFar")}
         </T>
-        <Well className="min-h-[44px] flex-row items-center gap-stack px-3 py-2" style={alert ? { backgroundColor: c.warnFill } : undefined}>
+        <Well className="min-h-[44px] flex-row items-center gap-stack px-3 py-2">
           <SymbolView
             {...symbolProps(alert ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")}
             size={18}
@@ -115,7 +115,7 @@ export default function EstimateScreen() {
         <Card>
           <T className="text-[13px] text-muted-foreground">{t("estimated")}</T>
           <View className="flex-row" style={{ direction: "ltr" }}>
-            <RollingNumber value={valid ? bill.total : 0} format={(v) => formatAmount(v)} size={40} weight="heavy" unit="DA" color={c.elec} />
+            <RollingNumber value={valid ? bill.total : 0} format={(v) => formatAmount(v)} size={40} weight="heavy" unit="DA" color={c.foreground} />
           </View>
           <T className="mt-stack text-[13px] text-muted-foreground">
             {valid ? t("dayOf", { a: Math.max(0, elapsed), b: total }) : t("datesInvalid")}
